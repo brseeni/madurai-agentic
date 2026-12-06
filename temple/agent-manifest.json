@@ -1,0 +1,82 @@
+{
+  "brand": "Sri Meenakshi Temple Visitor Portal",
+  "networks": [
+    {
+      "name": "meenakshi_temple",
+      "front_man": "meenakshi_temple_assistant",
+      "hocon": "./meenakshi_temple.network.json",
+      "description": "Book darshan slots, Abhishekam Darshan, archana and Homam, order offerings and prasadam, and arrange guides, accommodation and transport.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What darshan slots are available on December 20th?",
+        "Book a VIP darshan for 2 people on December 20th morning slot.",
+        "Book an archana for Priya Sharma, Rohini nakshatra, Slot 1 on December 20th.",
+        "I want to book the Abhishekam Darshan for 2 people on December 21st.",
+        "Can you book a heritage walk for the afternoon and a room for two nights?",
+        "I need a taxi from Madurai airport on December 19th at 3pm."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://brseeni.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only partner sites in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "meenakshi_temple",
+    "front_man": "meenakshi_temple_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#8b1a1a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "meenakshi_temple",
+        "front_man": "meenakshi_temple_assistant",
+        "aliases": ["meenakshi_temple", "meenakshi_temple_assistant"],
+        "url": "meenakshi_temple"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_temple_state",
+      "book_darshan",
+      "cancel_darshan",
+      "book_abhishekam_darshan",
+      "cancel_abhishekam_darshan",
+      "book_archana",
+      "cancel_archana",
+      "book_homam",
+      "cancel_homam",
+      "order_offerings",
+      "order_prasadam"
+    ]
+  }
+}

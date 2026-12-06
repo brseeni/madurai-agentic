@@ -1,0 +1,13 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "meenakshi_temple",
+      "front_man": "meenakshi_temple_assistant",
+      "aliases": ["meenakshi_temple", "meenakshi_temple_assistant"],
+      "url": "meenakshi_temple"
+    }
+  ],
+  "imports": [],
+  "link_updates": { "mode": "browser-local" }
+}

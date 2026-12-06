@@ -1,0 +1,116 @@
+:root {
+  --primary:  #8b1a1a;
+  --gold:     #c8960c;
+  --gold-lt:  #f5e6b2;
+  --bg:       #fdf6e3;
+  --card:     #fff;
+  --ink:      #1a0a00;
+  --mute:     #6b4c2a;
+  --line:     #e8d8b0;
+  --acc2:     #fef3c7;
+  --bad:      #b91c1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #c0392b;
+    --gold:    #d4a017;
+    --gold-lt: #3a2800;
+    --bg:      #1a0d00;
+    --card:    #261500;
+    --ink:     #f5e6cc;
+    --mute:    #c8a87a;
+    --line:    #3d2600;
+    --acc2:    #2a1a00;
+    --bad:     #ef4444;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 Georgia, 'Times New Roman', serif; }
+
+/* ── Header ── */
+.site-header { background: var(--primary); color: #fff; padding: 20px 24px 16px; }
+.site-header h1 { margin: 0; font-size: 1.7rem; letter-spacing: .01em; }
+.site-header .subtitle { margin: 4px 0 0; opacity: .85; font-size: .95rem; }
+.gold-bar { height: 4px; background: linear-gradient(90deg, var(--gold), #e8c547, var(--gold)); }
+
+/* ── Layout ── */
+.page-wrap { max-width: 1200px; margin: 0 auto; padding: 20px 20px 60px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }
+@media (max-width: 860px) { .page-wrap { grid-template-columns: 1fr; } }
+
+/* ── Cards ── */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+.card h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--primary); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+
+/* ── Darshan slots ── */
+.slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.slot-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; text-align: center; cursor: pointer; transition: background .15s, border-color .15s; }
+.slot-card:hover, .slot-card.sel { background: var(--acc2); border-color: var(--gold); }
+.slot-card .time { font-size: .85rem; color: var(--mute); }
+.slot-card .avail { font-size: .8rem; margin-top: 4px; }
+.slot-card .avail.full { color: var(--bad); }
+
+/* ── Forms ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+@media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+label { display: block; font-size: .88rem; color: var(--mute); margin-bottom: 3px; }
+input, select, textarea {
+  font: inherit; width: 100%; padding: 7px 10px;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.full-width { grid-column: 1 / -1; }
+
+/* ── Buttons ── */
+.btn { font: inherit; cursor: pointer; border-radius: 6px; padding: 7px 16px; border: 1px solid var(--primary); background: var(--primary); color: #fff; }
+.btn:hover { opacity: .88; }
+.btn.ghost { background: none; color: var(--primary); }
+.btn.small { padding: 4px 10px; font-size: .85rem; }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ── Booking items ── */
+.booking-item { padding: 10px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.booking-item:first-of-type { border-top: 0; }
+.booking-ref { font-weight: bold; color: var(--primary); font-size: .85rem; }
+.empty-note { color: var(--mute); font-size: .9rem; }
+
+/* ── Catalog rows ── */
+.catalog-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.catalog-row:first-of-type { border-top: 0; }
+.catalog-row .price { font-weight: bold; white-space: nowrap; color: var(--primary); }
+
+/* ── Badge ── */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: .78rem; font-weight: bold; }
+.badge-gold { background: var(--gold-lt); color: #7a5500; border: 1px solid var(--gold); }
+.badge-free { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+
+/* ── Info box ── */
+.info-box { background: var(--acc2); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 14px; font-size: .9rem; margin-bottom: 14px; }
+.info-box strong { color: var(--primary); }
+
+/* ── Assistant section ── */
+#assistant-status { font-size: .85rem; color: var(--mute); margin-bottom: 10px; min-height: 1.2em; }
+#agent-app { min-height: 400px; }
+
+/* ── Confirmation dialog ── */
+dialog.assistant-review { border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); max-width: 460px; padding: 20px 24px; }
+dialog.assistant-review::backdrop { background: rgba(0,0,0,.45); }
+dialog.assistant-review h2 { margin: 0 0 10px; color: var(--primary); font-size: 1.1rem; }
+dialog.assistant-review p { margin: 0 0 14px; }
+dialog.assistant-review dl { margin: 0 0 14px; }
+dialog.assistant-review dt { font-size: .82rem; color: var(--mute); margin-top: 6px; }
+dialog.assistant-review dd { margin: 0; font-size: .95rem; }
+dialog.assistant-review details { margin-bottom: 14px; }
+dialog.assistant-review summary { cursor: pointer; font-size: .85rem; color: var(--mute); }
+dialog.assistant-review pre { font-size: .78rem; overflow: auto; max-height: 160px; background: var(--bg); border-radius: 4px; padding: 8px; }
+dialog.assistant-review .assistant-decline { margin-left: 10px; }
+
+/* ── Tabs ── */
+.tab-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 20px; padding: 4px 14px; font-size: .88rem; }
+.tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ── Footer ── */
+footer { background: var(--primary); color: rgba(255,255,255,.8); text-align: center; padding: 14px; font-size: .85rem; margin-top: 20px; }
+footer a { color: #f5e6b2; }
