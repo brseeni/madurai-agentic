@@ -37,13 +37,16 @@ const genRef = prefix => prefix + '-' + Math.random().toString(36).slice(2, 7).t
 
 // In-memory state — demo only, cleared on page refresh.
 const S = {
-  darshan:    [],   // {ref,darshan_type,slot_id,date,visitors,name,contact,cancelled}
-  abhishekam: [],   // {ref,date,pilgrims,name,contact,cancelled}
-  archana:    [],   // {ref,date,slot_id,names_nakshatras,name,cancelled}
-  homam:      [],   // {ref,date,participant_count,participant_names,purpose,name,cancelled}
-  offerings:  [],   // {offering_id,quantity}
-  prasadam:   []    // {prasadam_id,quantity}
+  darshan:     [],   // {ref,darshan_type,slot_id,date,visitors,name,contact,cancelled}
+  abhishekam:  [],   // {ref,date,pilgrims,name,contact,cancelled}
+  archana:     [],   // {ref,date,slot_id,names_nakshatras,name,cancelled}
+  homam:       [],   // {ref,date,participant_count,participant_names,purpose,name,cancelled}
+  offerings:   [],   // {offering_id,quantity}  — pending cart
+  prasadam:    [],   // {prasadam_id,quantity}   — pending cart
+  pilgrimages: []    // {ref,name,contact,date,lineItems,total,cancelled}
 };
+
+const CART = { darshan: null, abhishekam: null, archana: null, homam: null };
 
 const slotTaken   = (date, slot_id) => S.darshan.filter(b => b.date === date && b.slot_id === slot_id && !b.cancelled).reduce((n, b) => n + b.visitors, 0);
 const abhTaken    = date => S.abhishekam.filter(b => b.date === date && !b.cancelled).reduce((n, b) => n + b.pilgrims, 0);
@@ -82,6 +85,15 @@ const TemplePage = {
         archana:    S.archana.filter(b => !b.cancelled),
         homam:      S.homam.filter(b => !b.cancelled)
       },
+      cart: {
+        darshan:    CART.darshan,
+        abhishekam: CART.abhishekam,
+        archana:    CART.archana,
+        homam:      CART.homam,
+        offerings:  S.offerings,
+        prasadam:   S.prasadam
+      },
+      confirmed_pilgrimages: S.pilgrimages.filter(p => !p.cancelled),
       today: new Date().toISOString().slice(0, 10),
       note: 'Demo portal: bookings are simulated in page memory only. Cleared on refresh. Nothing is reserved or charged.'
     };
@@ -134,18 +146,16 @@ const TemplePage = {
     return { ok: true, reference, message: 'Abhishekam Darshan booking cancelled.' };
   },
 
-  bookArchana({ names_nakshatras, slot_id, date, name }) {
+  bookArchana({ names_nakshatras, date, name }) {
     if (!Array.isArray(names_nakshatras) || names_nakshatras.length === 0)
       return { ok: false, reason: 'At least one name is required for archana.' };
-    const slot = DARSHAN_SLOTS.find(s => s.id === slot_id);
-    if (!slot) return { ok: false, reason: `Unknown slot id ${slot_id}. Valid: 1 to 5.` };
     const ref = genRef('ARC');
-    S.archana.push({ ref, names_nakshatras, slot_id, date, name, cancelled: false });
+    S.archana.push({ ref, names_nakshatras, date, name, cancelled: false });
     // Auto-add one combo kit per booking.
     const ex = S.offerings.find(o => o.offering_id === 'combo_kit');
     if (ex) ex.quantity += 1; else S.offerings.push({ offering_id: 'combo_kit', quantity: 1 });
     const fee = 30 * names_nakshatras.length;
-    return { ok: true, reference: ref, names_count: names_nakshatras.length, archana_fee: `₹${fee}`, slot: `${slot.label} (${slot.start} – ${slot.end})`, date, combo_kit_added: true, combo_kit_note: 'One Archana combo kit (₹180) added to your offerings order.' };
+    return { ok: true, reference: ref, names_count: names_nakshatras.length, archana_fee: `₹${fee}`, date, combo_kit_added: true, combo_kit_note: 'One Archana combo kit (₹180) added to your offerings order.' };
   },
 
   cancelArchana({ reference, name }) {
@@ -197,5 +207,126 @@ const TemplePage = {
     S.prasadam.splice(0, S.prasadam.length, ...S.prasadam.filter(p => p.quantity > 0));
     const total = S.prasadam.reduce((n, p) => { const c = PRASADAM_CATALOG.find(x => x.id === p.prasadam_id); return n + (c ? c.price * p.quantity : 0); }, 0);
     return { ok: true, prasadam: S.prasadam, total: `₹${total}` };
+  },
+
+  getCart() {
+    let total = 0;
+    if (CART.darshan) total += (DARSHAN_TYPES[CART.darshan.darshan_type]?.fee || 0) * CART.darshan.visitors;
+    if (CART.abhishekam) total += 500 * CART.abhishekam.pilgrims;
+    if (CART.archana)    total += 30 * CART.archana.names_nakshatras.length;
+    if (CART.homam)      total += 2500;
+    total += S.offerings.reduce((n, o) => { const c = OFFERINGS_CATALOG.find(x => x.id === o.offering_id); return n + (c ? c.price * o.quantity : 0); }, 0);
+    total += S.prasadam.reduce((n, p)  => { const c = PRASADAM_CATALOG.find(x => x.id === p.prasadam_id);  return n + (c ? c.price * p.quantity : 0); }, 0);
+    const count = (CART.darshan ? 1 : 0) + (CART.abhishekam ? 1 : 0) + (CART.archana ? 1 : 0) + (CART.homam ? 1 : 0)
+                + S.offerings.reduce((n, o) => n + o.quantity, 0) + S.prasadam.reduce((n, p) => n + p.quantity, 0);
+    return { darshan: CART.darshan, abhishekam: CART.abhishekam, archana: CART.archana, homam: CART.homam, offerings: S.offerings, prasadam: S.prasadam, item_count: count, total };
+  },
+
+  addDarshanToCart({ darshan_type, slot_id, date, visitors, name, contact }) {
+    if (!DARSHAN_TYPES[darshan_type]) return { ok: false, reason: 'Unknown darshan type. Use: free, special, vip.' };
+    const slot = DARSHAN_SLOTS.find(s => s.id === slot_id);
+    if (!slot) return { ok: false, reason: `Unknown slot id ${slot_id}.` };
+    if (!visitors || visitors < 1) return { ok: false, reason: 'visitors must be at least 1.' };
+    const avail = SLOT_CAPACITY - slotTaken(date, slot_id);
+    if (visitors > avail) return { ok: false, reason: `Only ${avail} spots left in ${slot.label} on ${date}.` };
+    CART.darshan = { darshan_type, slot_id, date, visitors, name, contact: contact || '' };
+    const fee = DARSHAN_TYPES[darshan_type].fee * visitors;
+    return { ok: true, message: `${DARSHAN_TYPES[darshan_type].label} Slot ${slot_id} added to cart.`, fee: fee > 0 ? `₹${fee}` : 'Free' };
+  },
+
+  addAbhishekamToCart({ date, pilgrims, name, contact }) {
+    if (!pilgrims || pilgrims < 1) return { ok: false, reason: 'pilgrims must be at least 1.' };
+    const avail = ABHISHEKAM_CAPACITY - abhTaken(date);
+    if (pilgrims > avail) return { ok: false, reason: `Only ${avail} spots left on ${date}.` };
+    CART.abhishekam = { date, pilgrims, name, contact: contact || '' };
+    return { ok: true, message: 'Abhishekam Darshan added to cart.', fee: `₹${500 * pilgrims}` };
+  },
+
+  addArchanaToCart({ names_nakshatras, date, name }) {
+    if (!Array.isArray(names_nakshatras) || names_nakshatras.length === 0) return { ok: false, reason: 'At least one name required.' };
+    CART.archana = { names_nakshatras, date, name };
+    const ex = S.offerings.find(o => o.offering_id === 'combo_kit');
+    if (ex) ex.quantity = Math.max(ex.quantity, 1); else S.offerings.push({ offering_id: 'combo_kit', quantity: 1 });
+    return { ok: true, message: 'Archana added to cart. Combo kit (₹180) added to offerings — you can remove it if not needed.', fee: `₹${30 * names_nakshatras.length}` };
+  },
+
+  addHomamToCart({ date, participant_count, participant_names, purpose, name }) {
+    if (!participant_count || participant_count < 1) return { ok: false, reason: 'participant_count must be at least 1.' };
+    if (participant_count > MAX_HOMAM_PART) return { ok: false, reason: `Maximum ${MAX_HOMAM_PART} participants.` };
+    if (homamTaken(date) >= MAX_HOMAM_PER_DAY) return { ok: false, reason: `No Homam slots available on ${date}.` };
+    CART.homam = { date, participant_count, participant_names: participant_names || [], purpose: purpose || 'general', name };
+    return { ok: true, message: 'Homam added to cart.', fee: '₹2,500' };
+  },
+
+  removeFromCart(type) {
+    if (!['darshan', 'abhishekam', 'archana', 'homam'].includes(type)) return { ok: false, reason: `Unknown cart item type: ${type}` };
+    CART[type] = null;
+    return { ok: true, message: `${type} removed from cart.` };
+  },
+
+  resetCart() {
+    CART.darshan = CART.abhishekam = CART.archana = CART.homam = null;
+    S.offerings.splice(0, S.offerings.length);
+    S.prasadam.splice(0, S.prasadam.length);
+    return { ok: true };
+  },
+
+  confirmCart({ name, contact }) {
+    if (!name?.trim()) return { ok: false, reason: 'Please provide the lead pilgrim name.' };
+    const cart = this.getCart();
+    if (cart.item_count === 0) return { ok: false, reason: 'Cart is empty.' };
+    const ref = genRef('PIL');
+    const lineItems = [];
+    let total = 0;
+    const visitDate = CART.darshan?.date || CART.abhishekam?.date || CART.archana?.date || CART.homam?.date || new Date().toISOString().slice(0, 10);
+
+    if (CART.darshan) {
+      const type = DARSHAN_TYPES[CART.darshan.darshan_type]; const slot = DARSHAN_SLOTS.find(s => s.id === CART.darshan.slot_id);
+      const fee = type.fee * CART.darshan.visitors;
+      lineItems.push({ category: 'Darshan', label: `${type.label}`, detail: `${slot.label} (${slot.start}–${slot.end}), ${CART.darshan.visitors} visitor${CART.darshan.visitors > 1 ? 's' : ''}`, date: CART.darshan.date, fee });
+      total += fee;
+      S.darshan.push({ ref: ref + '-D', ...CART.darshan, cancelled: false });
+      CART.darshan = null;
+    }
+    if (CART.abhishekam) {
+      const fee = 500 * CART.abhishekam.pilgrims;
+      lineItems.push({ category: 'Abhishekam Darshan', label: 'Abhishekam Darshan', detail: `${CART.abhishekam.pilgrims} pilgrim${CART.abhishekam.pilgrims > 1 ? 's' : ''}, 5:00am–6:00am. Full prasadam kit included.`, date: CART.abhishekam.date, fee });
+      total += fee;
+      S.abhishekam.push({ ref: ref + '-A', ...CART.abhishekam, cancelled: false });
+      CART.abhishekam = null;
+    }
+    if (CART.archana) {
+      const fee = 30 * CART.archana.names_nakshatras.length;
+      lineItems.push({ category: 'Archana', label: 'Archana', detail: `Names: ${CART.archana.names_nakshatras.map(n => n.name).join(', ')}`, date: CART.archana.date, fee });
+      total += fee;
+      S.archana.push({ ref: ref + '-C', ...CART.archana, cancelled: false });
+      CART.archana = null;
+    }
+    if (CART.homam) {
+      lineItems.push({ category: 'Homam', label: 'Homam (Sacred Fire Ritual)', detail: `${CART.homam.participant_count} participant${CART.homam.participant_count > 1 ? 's' : ''}, 6:00am–8:00am, purpose: ${CART.homam.purpose}`, date: CART.homam.date, fee: 2500 });
+      total += 2500;
+      S.homam.push({ ref: ref + '-H', ...CART.homam, cancelled: false });
+      CART.homam = null;
+    }
+    for (const o of S.offerings.filter(x => x.quantity > 0)) {
+      const c = OFFERINGS_CATALOG.find(x => x.id === o.offering_id);
+      if (c) { lineItems.push({ category: 'Offering', label: c.label, detail: `×${o.quantity}`, fee: c.price * o.quantity }); total += c.price * o.quantity; }
+    }
+    for (const p of S.prasadam.filter(x => x.quantity > 0)) {
+      const c = PRASADAM_CATALOG.find(x => x.id === p.prasadam_id);
+      if (c) { lineItems.push({ category: 'Prasadam', label: c.label, detail: `×${p.quantity}`, fee: c.price * p.quantity }); total += c.price * p.quantity; }
+    }
+    S.pilgrimages.push({ ref, name: name.trim(), contact: contact || '', date: visitDate, lineItems, total, cancelled: false });
+    S.offerings.splice(0, S.offerings.length);
+    S.prasadam.splice(0, S.prasadam.length);
+    return { ok: true, reference: ref, name: name.trim(), date: visitDate, line_items: lineItems.map(i => `${i.category}: ${i.label} ${i.detail} — ${i.fee > 0 ? '₹' + i.fee : 'Free'}`), total: `₹${total}` };
+  },
+
+  cancelPilgrimage({ reference, name }) {
+    const p = S.pilgrimages.find(p => p.ref === reference && !p.cancelled);
+    if (!p) return { ok: false, reason: `No active pilgrimage booking with reference ${reference}.` };
+    if (p.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match the booking.' };
+    p.cancelled = true;
+    return { ok: true, reference, message: 'Pilgrimage booking cancelled.' };
   }
 };

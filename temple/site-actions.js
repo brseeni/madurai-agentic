@@ -90,7 +90,7 @@ export function registerActions(actions) {
 
   actions.register({
     name: 'book_archana',
-    description: 'Books archana. Priest chants each name and nakshatra before the deity. Fee: ₹30 per name. One archana combo kit (₹180) is added per booking regardless of how many names. slot_id must match the pilgrim\'s planned darshan slot.',
+    description: 'Books archana. Priest chants each name and nakshatra before the deity. Fee: ₹30 per name. One archana combo kit (₹180) is added per booking regardless of how many names.',
     effect: 'irreversible',
     inputSchema: {
       type: 'object',
@@ -109,11 +109,10 @@ export function registerActions(actions) {
           },
           description: 'List of names (and nakshatras where known) for archana.'
         },
-        slot_id: { type: 'integer', minimum: 1, maximum: 5, description: 'Darshan slot number during which archana is performed.' },
-        date:    { type: 'string', description: 'Date YYYY-MM-DD.' },
-        name:    { type: 'string', description: 'Full name of the lead pilgrim making the booking.' }
+        date: { type: 'string', description: 'Date YYYY-MM-DD.' },
+        name: { type: 'string', description: 'Full name of the lead pilgrim making the booking.' }
       },
-      required: ['names_nakshatras', 'slot_id', 'date', 'name'],
+      required: ['names_nakshatras', 'date', 'name'],
       additionalProperties: false
     },
     execute(args) { return TempleApp.page.bookArchana(args); }
@@ -222,5 +221,138 @@ export function registerActions(actions) {
       additionalProperties: false
     },
     execute({ items }) { return TempleApp.page.orderPrasadam(items); }
+  });
+
+  actions.register({
+    name: 'add_darshan_to_cart',
+    description: 'Adds a darshan slot to the cart (does not confirm yet). Call confirm_cart to book everything at once with one reference number.',
+    effect: 'write',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        darshan_type: { type: 'string', enum: ['free', 'special', 'vip'] },
+        slot_id:      { type: 'integer', minimum: 1, maximum: 5 },
+        date:         { type: 'string' },
+        visitors:     { type: 'integer', minimum: 1, maximum: 50 },
+        name:         { type: 'string' },
+        contact:      { type: 'string' }
+      },
+      required: ['darshan_type', 'slot_id', 'date', 'visitors', 'name'],
+      additionalProperties: false
+    },
+    execute(args) { return TempleApp.page.addDarshanToCart(args); }
+  });
+
+  actions.register({
+    name: 'add_abhishekam_to_cart',
+    description: 'Adds Abhishekam Darshan to the cart. ₹500/person. Max 20/day. Full prasadam kit included.',
+    effect: 'write',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        date:     { type: 'string' },
+        pilgrims: { type: 'integer', minimum: 1, maximum: 20 },
+        name:     { type: 'string' },
+        contact:  { type: 'string' }
+      },
+      required: ['date', 'pilgrims', 'name'],
+      additionalProperties: false
+    },
+    execute(args) { return TempleApp.page.addAbhishekamToCart(args); }
+  });
+
+  actions.register({
+    name: 'add_archana_to_cart',
+    description: 'Adds archana to the cart. ₹30/name + ₹180 combo kit auto-added to offerings.',
+    effect: 'write',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        names_nakshatras: {
+          type: 'array',
+          minItems: 1,
+          items: {
+            type: 'object',
+            properties: {
+              name:      { type: 'string' },
+              nakshatra: { type: 'string' }
+            },
+            required: ['name'],
+            additionalProperties: false
+          }
+        },
+        date: { type: 'string' },
+        name: { type: 'string' }
+      },
+      required: ['names_nakshatras', 'date', 'name'],
+      additionalProperties: false
+    },
+    execute(args) { return TempleApp.page.addArchanaToCart(args); }
+  });
+
+  actions.register({
+    name: 'add_homam_to_cart',
+    description: 'Adds Homam (sacred fire ritual) to the cart. ₹2,500. 6:00am–8:00am. Max 2/day, 6 participants each.',
+    effect: 'write',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        date:              { type: 'string' },
+        participant_count: { type: 'integer', minimum: 1, maximum: 6 },
+        participant_names: { type: 'array', items: { type: 'string' } },
+        purpose:           { type: 'string' },
+        name:              { type: 'string' }
+      },
+      required: ['date', 'participant_count', 'name'],
+      additionalProperties: false
+    },
+    execute(args) { return TempleApp.page.addHomamToCart(args); }
+  });
+
+  actions.register({
+    name: 'remove_from_cart',
+    description: 'Removes an item from the cart. type must be one of: darshan, abhishekam, archana, homam.',
+    effect: 'write',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: ['darshan', 'abhishekam', 'archana', 'homam'] }
+      },
+      required: ['type'],
+      additionalProperties: false
+    },
+    execute({ type }) { return TempleApp.page.removeFromCart(type); }
+  });
+
+  actions.register({
+    name: 'confirm_cart',
+    description: 'Confirms everything in the cart (darshan, abhishekam, archana, homam, offerings, prasadam) as one pilgrimage booking. Generates a single PIL-XXXXX reference. Always call get_temple_state first to show the user the cart contents before confirming.',
+    effect: 'irreversible',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name:    { type: 'string', description: 'Lead pilgrim full name.' },
+        contact: { type: 'string', description: 'Phone or email.' }
+      },
+      required: ['name'],
+      additionalProperties: false
+    },
+    execute(args) { return TempleApp.page.confirmCart(args); }
+  });
+
+  actions.register({
+    name: 'cancel_pilgrimage',
+    description: 'Cancels an entire pilgrimage booking by its PIL-XXXXX reference and name.',
+    effect: 'irreversible',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        reference: { type: 'string' },
+        name:      { type: 'string' }
+      },
+      required: ['reference', 'name'],
+      additionalProperties: false
+    },
+    execute(args) { return TempleApp.page.cancelPilgrimage(args); }
   });
 }

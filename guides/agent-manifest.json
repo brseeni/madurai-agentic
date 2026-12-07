@@ -1,0 +1,75 @@
+{
+  "brand": "Madurai Heritage Guides",
+  "networks": [
+    {
+      "name": "meenakshi_heritage_guides",
+      "front_man": "heritage_guides_assistant",
+      "hocon": "./meenakshi_heritage_guides.network.json",
+      "description": "Book expert-guided heritage tours of Madurai — temple inner sanctum, old city walk, full-day experience, sunrise Alagar Kovil, and gopuram photography tours.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What guided tours do you offer in Madurai?",
+        "Check guide availability for December 20th for 3 people.",
+        "Book the Old Madurai Heritage Walk for 2 people on December 20th.",
+        "What does the Full-day Madurai Experience include?",
+        "Book the Sunrise Temple & Alagar Kovil tour for 4 people.",
+        "Cancel my tour booking MHG-ABCDE."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://brseeni.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only responds to requests from partner sites in allowed_peers."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "meenakshi_heritage_guides",
+    "front_man": "heritage_guides_assistant",
+    "available": false,
+    "reason": "Static bundle; MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5b4000"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "meenakshi_heritage_guides",
+        "front_man": "heritage_guides_assistant",
+        "aliases": ["meenakshi_heritage_guides", "heritage_guides_assistant", "madurai_heritage_guides"],
+        "url": "meenakshi_heritage_guides"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_tours_state",
+      "check_guide_availability",
+      "book_tour",
+      "cancel_tour"
+    ]
+  }
+}

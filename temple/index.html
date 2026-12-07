@@ -14,10 +14,50 @@
 </header>
 <div class="gold-bar"></div>
 
+<!-- Temple hero image -->
+<div class="temple-hero" id="temple-hero">
+  <img
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Madurai_Meenakshi_Amman_Temple.jpg/1200px-Madurai_Meenakshi_Amman_Temple.jpg"
+    alt="Sri Meenakshi Amman Temple, Madurai"
+    class="hero-img"
+    onerror="this.style.display='none'; document.getElementById('hero-fallback').style.display='flex'">
+  <div id="hero-fallback" class="hero-css-fallback" style="display:none">
+    <div class="om-large">ॐ</div>
+    <div class="hero-text">
+      <h2>Sri Meenakshi Amman Temple</h2>
+      <p>Madurai, Tamil Nadu &mdash; Where the goddess resides</p>
+    </div>
+  </div>
+  <div class="hero-caption">
+    <span class="hero-om">ॐ</span>
+    Namma Madurai &mdash; Where the goddess has lived since the beginning of time
+  </div>
+</div>
+
 <div class="page-wrap">
 
   <!-- ══ Left column: Temple content ══ -->
   <div>
+
+    <!-- Your visit -->
+    <section class="card" id="trip-card">
+      <h2>Your Visit</h2>
+      <p style="font-size:.9rem;margin:0 0 12px;color:var(--mute)">Enter once — all forms and your booking PDF use these details automatically.</p>
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+        <div>
+          <label for="trip-date">Visit date</label>
+          <input type="date" id="trip-date">
+        </div>
+        <div>
+          <label for="trip-name">Lead pilgrim name</label>
+          <input type="text" id="trip-name" placeholder="Your full name">
+        </div>
+        <div>
+          <label for="trip-contact">Contact (phone / email)</label>
+          <input type="text" id="trip-contact" placeholder="Optional">
+        </div>
+      </div>
+    </section>
 
     <!-- Darshan booking -->
     <section class="card" aria-label="Darshan booking">
@@ -43,20 +83,6 @@
             <label for="d-visitors">Adult visitors</label>
             <input type="number" id="d-visitors" min="1" max="50" value="1">
           </div>
-          <div>
-            <label for="d-date">Visit date</label>
-            <input type="date" id="d-date">
-          </div>
-        </div>
-        <div class="form-row">
-          <div>
-            <label for="d-name">Full name</label>
-            <input type="text" id="d-name" placeholder="Lead visitor name">
-          </div>
-          <div>
-            <label for="d-contact">Contact (phone / email)</label>
-            <input type="text" id="d-contact" placeholder="Optional">
-          </div>
         </div>
         <button type="submit" class="btn" id="d-submit" disabled>Select a slot to book</button>
       </form>
@@ -70,25 +96,11 @@
       <form id="abh-form" autocomplete="off">
         <div class="form-row">
           <div>
-            <label for="a-date">Date</label>
-            <input type="date" id="a-date">
-          </div>
-          <div>
             <label for="a-pilgrims">Pilgrims</label>
             <input type="number" id="a-pilgrims" min="1" max="20" value="1">
           </div>
         </div>
-        <div class="form-row">
-          <div>
-            <label for="a-name">Full name</label>
-            <input type="text" id="a-name" placeholder="Lead pilgrim name">
-          </div>
-          <div>
-            <label for="a-contact">Contact</label>
-            <input type="text" id="a-contact" placeholder="Optional">
-          </div>
-        </div>
-        <button type="submit" class="btn">Book Abhishekam Darshan</button>
+        <button type="submit" class="btn">Add Abhishekam to Cart</button>
       </form>
     </section>
 
@@ -101,22 +113,6 @@
         <summary style="cursor:pointer;font-weight:bold;margin-bottom:10px">Archana &nbsp;₹30 per name</summary>
         <p style="font-size:.9rem;margin:0 0 10px">Priest chants your name and birth star before the deity. One archana combo kit (₹180) is added per booking.</p>
         <form id="archana-form" autocomplete="off">
-          <div class="form-row">
-            <div>
-              <label for="arc-date">Date</label>
-              <input type="date" id="arc-date">
-            </div>
-            <div>
-              <label for="arc-slot">Darshan slot</label>
-              <select id="arc-slot">
-                <option value="1">Slot 1 — 6:00 am–8:00 am</option>
-                <option value="2">Slot 2 — 8:00 am–10:00 am</option>
-                <option value="3">Slot 3 — 10:00 am–12:00 pm</option>
-                <option value="4">Slot 4 — 4:00 pm–6:00 pm</option>
-                <option value="5">Slot 5 — 6:00 pm–8:00 pm</option>
-              </select>
-            </div>
-          </div>
           <div id="archana-names">
             <div class="form-row archana-name-row">
               <div><label>Name</label><input type="text" class="arc-name" placeholder="Full name"></div>
@@ -126,34 +122,22 @@
           <div style="display:flex;gap:8px;margin:8px 0 10px;flex-wrap:wrap">
             <button type="button" class="btn ghost small" id="add-name-btn">+ Add another name</button>
           </div>
-          <div class="form-row">
-            <div class="full-width">
-              <label for="arc-booking-name">Your name (lead pilgrim)</label>
-              <input type="text" id="arc-booking-name" placeholder="Full name">
-            </div>
-          </div>
-          <button type="submit" class="btn">Book Archana</button>
+          <button type="submit" class="btn">Add Archana to Cart</button>
         </form>
       </details>
 
       <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
 
       <!-- Homam -->
-      <details>
+      <details open>
         <summary style="cursor:pointer;font-weight:bold;margin-bottom:10px">Homam (Sacred Fire Ritual) &nbsp;₹2,500</summary>
         <p style="font-size:.9rem;margin:0 0 10px">Participate in a sacred fire ritual with the priest. Allocated time: 6:00 am – 8:00 am. Max 2 ceremonies per day, max 6 participants each.</p>
         <form id="homam-form" autocomplete="off">
           <div class="form-row">
             <div>
-              <label for="hom-date">Date</label>
-              <input type="date" id="hom-date">
-            </div>
-            <div>
               <label for="hom-count">Participants (max 6)</label>
               <input type="number" id="hom-count" min="1" max="6" value="1">
             </div>
-          </div>
-          <div class="form-row">
             <div>
               <label for="hom-purpose">Purpose</label>
               <select id="hom-purpose">
@@ -163,12 +147,8 @@
                 <option value="wedding">Wedding</option>
               </select>
             </div>
-            <div>
-              <label for="hom-name">Your name</label>
-              <input type="text" id="hom-name" placeholder="Lead participant name">
-            </div>
           </div>
-          <button type="submit" class="btn">Book Homam</button>
+          <button type="submit" class="btn">Add Homam to Cart</button>
         </form>
       </details>
     </section>
@@ -184,12 +164,26 @@
 
       <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
 
-      <details>
+      <details open>
         <summary style="cursor:pointer;font-weight:bold;margin-bottom:10px">Post-darshan Prasadam</summary>
         <div id="prasadam-list"></div>
       </details>
 
-      <div id="order-summary" style="margin-top:12px"></div>
+    </section>
+
+    <!-- Cart & Checkout -->
+    <section class="card" id="cart-section" aria-label="Cart and checkout">
+      <h2>Cart &amp; Checkout <span class="cart-badge" id="cart-badge" style="display:none">0</span></h2>
+      <div id="cart-items-panel">
+        <p class="empty-note">Your cart is empty. Add a darshan slot, puja, offering or prasadam above.</p>
+      </div>
+      <div id="cart-total-panel"></div>
+      <div id="cart-checkout" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+        <button type="button" class="btn" id="cart-book-btn">Confirm &amp; Book Pilgrimage</button>
+      </div>
+      <div style="margin-top:10px;text-align:right">
+        <button type="button" class="btn ghost small" id="cart-reset-btn">Reset</button>
+      </div>
     </section>
 
     <!-- Active bookings -->
@@ -202,14 +196,10 @@
 
   <!-- ══ Right column: Assistant ══ -->
   <div>
-    <section class="card" style="position:sticky;top:16px" aria-label="Temple assistant">
+    <section class="card assistant-card" aria-label="Temple assistant">
       <h2>Temple Assistant</h2>
       <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
       <div id="agent-app"></div>
-      <details style="margin-top:12px">
-        <summary style="cursor:pointer;font-size:.85rem;color:var(--mute)">AI model settings (you supply your own key)</summary>
-        <p style="font-size:.82rem;color:var(--mute);margin:6px 0">Configure your LLM provider in the assistant panel above.</p>
-      </details>
     </section>
   </div>
 
@@ -221,87 +211,90 @@
 </footer>
 
 <script type="module">
+// Clear all LLM/BYOK settings on every page load — assistant starts unconfigured each session.
+localStorage.removeItem('nsweb-byok-profiles-v1');
+sessionStorage.removeItem('nsweb-byok-tab-key');
+sessionStorage.removeItem('nsweb-byok-key');
+sessionStorage.removeItem('nsweb-byok-router');
+sessionStorage.removeItem('nsweb-byok-model');
+
 import { TempleApp, DARSHAN_SLOTS, DARSHAN_TYPES, OFFERINGS_CATALOG, PRASADAM_CATALOG } from './js/temple.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
-// ── State ──────────────────────────────────────────────
+// ── Defaults ───────────────────────────────────────────
 let selectedSlot = null;
 let selectedType = 'free';
-
-// Set default date to tomorrow
 const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
 const ISO = d => d.toISOString().slice(0, 10);
-['#d-date','#a-date','#arc-date','#hom-date'].forEach(id => { const el = $(id); if (el) el.value = ISO(tomorrow); });
+$('#trip-date').value = ISO(tomorrow);
 
 // ── Slot cards ─────────────────────────────────────────
 function renderSlots() {
-  const date = $('#d-date').value;
+  const date = $('#trip-date').value;
   const container = $('#slot-cards');
   container.innerHTML = '';
   const state = TempleApp.page.getState(date);
   for (const slot of state.darshan_slots) {
     const card = document.createElement('div');
-    card.className = 'slot-card' + (selectedSlot === slot.id ? ' sel' : '');
-    card.setAttribute('role', 'option');
-    card.setAttribute('aria-selected', selectedSlot === slot.id ? 'true' : 'false');
+    card.className = 'slot-card' + (selectedSlot===slot.id ? ' sel' : '');
+    card.setAttribute('role','option');
+    card.setAttribute('aria-selected', selectedSlot===slot.id ? 'true' : 'false');
     card.innerHTML = `<div><strong>${slot.label}</strong></div>
       <div class="time">${slot.start} – ${slot.end}</div>
       <div class="time">${slot.session}</div>
-      ${slot.available !== null ? `<div class="avail ${slot.available === 0 ? 'full' : ''}">${slot.available === 0 ? 'Full' : slot.available + ' spots'}</div>` : ''}`;
-    card.onclick = () => { selectedSlot = slot.id; renderSlots(); updateSubmit(); };
+      ${slot.available!==null ? `<div class="avail ${slot.available===0?'full':''}">${slot.available===0?'Full':slot.available+' spots'}</div>` : ''}`;
+    card.onclick = () => { selectedSlot=slot.id; renderSlots(); updateSubmit(); };
     container.append(card);
   }
 }
 
 function updateSubmit() {
   const btn = $('#d-submit');
-  btn.disabled = !selectedSlot;
-  btn.textContent = selectedSlot ? `Book ${DARSHAN_SLOTS.find(s=>s.id===selectedSlot)?.label}` : 'Select a slot to book';
+  const cart = TempleApp.page.getCart();
+  if (!selectedSlot) { btn.disabled=true; btn.textContent='Select a slot'; return; }
+  btn.disabled = false;
+  btn.textContent = cart.darshan ? '↺ Update Darshan in Cart' : `Add ${DARSHAN_SLOTS.find(s=>s.id===selectedSlot)?.label} to Cart`;
 }
 
-// Type tabs
 $('#type-tabs').addEventListener('click', e => {
   const btn = e.target.closest('.tab');
   if (!btn) return;
   selectedType = btn.dataset.type;
-  $$('#type-tabs .tab').forEach(t => { t.classList.toggle('active', t === btn); t.setAttribute('aria-checked', t === btn ? 'true' : 'false'); });
+  $$('#type-tabs .tab').forEach(t => { t.classList.toggle('active',t===btn); t.setAttribute('aria-checked',t===btn?'true':'false'); });
 });
 
-$('#d-date').addEventListener('change', renderSlots);
+$('#trip-date').addEventListener('change', renderSlots);
 renderSlots();
 
-// ── Darshan form submit ────────────────────────────────
-$('#darshan-form').addEventListener('submit', async e => {
+// ── Darshan — Add to Cart ──────────────────────────────
+$('#darshan-form').addEventListener('submit', e => {
   e.preventDefault();
   if (!selectedSlot) return;
-  const result = TempleApp.page.bookDarshan({
+  const result = TempleApp.page.addDarshanToCart({
     darshan_type: selectedType,
-    slot_id:  selectedSlot,
-    date:     $('#d-date').value,
-    visitors: parseInt($('#d-visitors').value) || 1,
-    name:     $('#d-name').value.trim(),
-    contact:  $('#d-contact').value.trim()
+    slot_id: selectedSlot,
+    date:    $('#trip-date').value,
+    visitors: parseInt($('#d-visitors').value)||1,
+    name:    $('#trip-name').value.trim(),
+    contact: $('#trip-contact').value.trim()
   });
   if (!result.ok) { alert(result.reason); return; }
-  renderSlots();
-  renderBookings();
-  alert(`Booked! Reference: ${result.reference}`);
+  renderSlots(); renderCart(); updateSubmit();
 });
 
-// ── Abhishekam form ────────────────────────────────────
+// ── Abhishekam — Add to Cart ───────────────────────────
 $('#abh-form').addEventListener('submit', e => {
   e.preventDefault();
-  const result = TempleApp.page.bookAbhishekamDarshan({
-    date:     $('#a-date').value,
-    pilgrims: parseInt($('#a-pilgrims').value) || 1,
-    name:     $('#a-name').value.trim(),
-    contact:  $('#a-contact').value.trim()
+  const result = TempleApp.page.addAbhishekamToCart({
+    date:    $('#trip-date').value,
+    pilgrims: parseInt($('#a-pilgrims').value)||1,
+    name:    $('#trip-name').value.trim(),
+    contact: $('#trip-contact').value.trim()
   });
   if (!result.ok) { alert(result.reason); return; }
-  renderBookings();
-  alert(`Booked! Reference: ${result.reference}\nFull prasadam kit included free.`);
+  renderCart();
 });
 
 // ── Archana names ──────────────────────────────────────
@@ -315,35 +308,28 @@ $('#add-name-btn').addEventListener('click', () => {
 
 $('#archana-form').addEventListener('submit', e => {
   e.preventDefault();
-  const names = [...$$('.arc-name')].map((inp, i) => ({
-    name:      inp.value.trim(),
-    nakshatra: ($$('.arc-nakshatra')[i]?.value || '').trim() || undefined
-  })).filter(n => n.name);
+  const names = [...$$('.arc-name')].map((inp,i) => ({ name:inp.value.trim(), nakshatra:($$('.arc-nakshatra')[i]?.value||'').trim()||undefined })).filter(n=>n.name);
   if (!names.length) { alert('Enter at least one name.'); return; }
-  const result = TempleApp.page.bookArchana({
+  const result = TempleApp.page.addArchanaToCart({
     names_nakshatras: names,
-    slot_id: parseInt($('#arc-slot').value),
-    date:    $('#arc-date').value,
-    name:    $('#arc-booking-name').value.trim()
+    date: $('#trip-date').value,
+    name: $('#trip-name').value.trim()
   });
   if (!result.ok) { alert(result.reason); return; }
-  renderOfferingsOrder();
-  renderBookings();
-  alert(`Archana booked! Reference: ${result.reference}\n${result.combo_kit_note}`);
+  renderOfferingsOrder(); renderCart();
 });
 
-// ── Homam form ─────────────────────────────────────────
+// ── Homam — Add to Cart ────────────────────────────────
 $('#homam-form').addEventListener('submit', e => {
   e.preventDefault();
-  const result = TempleApp.page.bookHomam({
-    date:              $('#hom-date').value,
-    participant_count: parseInt($('#hom-count').value) || 1,
+  const result = TempleApp.page.addHomamToCart({
+    date:              $('#trip-date').value,
+    participant_count: parseInt($('#hom-count').value)||1,
     purpose:           $('#hom-purpose').value,
-    name:              $('#hom-name').value.trim()
+    name:              $('#trip-name').value.trim()
   });
   if (!result.ok) { alert(result.reason); return; }
-  renderBookings();
-  alert(`Homam booked! Reference: ${result.reference}\nTime: 6:00 am – 8:00 am\n\n${result.next_step}`);
+  renderCart();
 });
 
 // ── Offerings catalog ──────────────────────────────────
@@ -352,28 +338,28 @@ function renderOfferingsOrder() {
   const list = $('#offerings-list');
   list.innerHTML = '';
   for (const item of OFFERINGS_CATALOG) {
-    const qty = state.current_offerings.find(o => o.offering_id === item.id)?.quantity || 0;
+    const qty = state.current_offerings.find(o=>o.offering_id===item.id)?.quantity||0;
     const row = document.createElement('div');
     row.className = 'catalog-row';
     row.innerHTML = `<span>${item.label}</span>
-      <span class="price">${item.price > 0 ? '₹'+item.price : 'Free'}</span>
+      <span class="price">${item.price>0?'₹'+item.price:'Free'}</span>
       <div style="display:flex;align-items:center;gap:6px">
-        <button class="btn ghost small" data-id="${item.id}" data-delta="-1" aria-label="Remove one ${item.label}">−</button>
+        <button class="btn ghost small" data-id="${item.id}" data-delta="-1" aria-label="Remove one">−</button>
         <span style="min-width:20px;text-align:center">${qty}</span>
-        <button class="btn ghost small" data-id="${item.id}" data-delta="1" aria-label="Add one ${item.label}">+</button>
+        <button class="btn ghost small" data-id="${item.id}" data-delta="1" aria-label="Add one">+</button>
       </div>`;
     list.append(row);
   }
-  renderOrderSummary();
+  renderCart();
 }
 
 $('#offerings-list').addEventListener('click', e => {
   const btn = e.target.closest('[data-delta]');
   if (!btn) return;
-  const id    = btn.dataset.id;
+  const id = btn.dataset.id;
   const state = TempleApp.page.getState();
-  const qty   = (state.current_offerings.find(o => o.offering_id === id)?.quantity || 0) + parseInt(btn.dataset.delta);
-  TempleApp.page.orderOfferings([{ offering_id: id, quantity: Math.max(0, qty) }]);
+  const qty = (state.current_offerings.find(o=>o.offering_id===id)?.quantity||0) + parseInt(btn.dataset.delta);
+  TempleApp.page.orderOfferings([{ offering_id:id, quantity:Math.max(0,qty) }]);
   renderOfferingsOrder();
 });
 
@@ -382,62 +368,321 @@ function renderPrasadamOrder() {
   const list = $('#prasadam-list');
   list.innerHTML = '';
   for (const item of PRASADAM_CATALOG) {
-    const qty = state.current_prasadam.find(p => p.prasadam_id === item.id)?.quantity || 0;
+    const qty = state.current_prasadam.find(p=>p.prasadam_id===item.id)?.quantity||0;
     const row = document.createElement('div');
     row.className = 'catalog-row';
     row.innerHTML = `<span>${item.label}</span>
-      <span class="price">${item.price > 0 ? '₹'+item.price : 'Free'}</span>
+      <span class="price">${item.price>0?'₹'+item.price:'Free'}</span>
       <div style="display:flex;align-items:center;gap:6px">
-        <button class="btn ghost small" data-id="${item.id}" data-delta="-1" aria-label="Remove one ${item.label}">−</button>
+        <button class="btn ghost small" data-id="${item.id}" data-delta="-1" aria-label="Remove one">−</button>
         <span style="min-width:20px;text-align:center">${qty}</span>
-        <button class="btn ghost small" data-id="${item.id}" data-delta="1" aria-label="Add one ${item.label}">+</button>
+        <button class="btn ghost small" data-id="${item.id}" data-delta="1" aria-label="Add one">+</button>
       </div>`;
     list.append(row);
   }
-  renderOrderSummary();
+  renderCart();
 }
 
 $('#prasadam-list').addEventListener('click', e => {
   const btn = e.target.closest('[data-delta]');
   if (!btn) return;
-  const id    = btn.dataset.id;
+  const id = btn.dataset.id;
   const state = TempleApp.page.getState();
-  const qty   = (state.current_prasadam.find(p => p.prasadam_id === id)?.quantity || 0) + parseInt(btn.dataset.delta);
-  TempleApp.page.orderPrasadam([{ prasadam_id: id, quantity: Math.max(0, qty) }]);
+  const qty = (state.current_prasadam.find(p=>p.prasadam_id===id)?.quantity||0) + parseInt(btn.dataset.delta);
+  TempleApp.page.orderPrasadam([{ prasadam_id:id, quantity:Math.max(0,qty) }]);
   renderPrasadamOrder();
 });
 
-function renderOrderSummary() {
-  const state  = TempleApp.page.getState();
-  const oTotal = state.current_offerings.reduce((n, o) => { const c = OFFERINGS_CATALOG.find(x=>x.id===o.offering_id); return n+(c?c.price*o.quantity:0); }, 0);
-  const pTotal = state.current_prasadam.reduce((n, p) => { const c = PRASADAM_CATALOG.find(x=>x.id===p.prasadam_id); return n+(c?c.price*p.quantity:0); }, 0);
-  const el = $('#order-summary');
-  if (oTotal + pTotal === 0) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="info-box">Offerings total: ₹${oTotal} &nbsp;|&nbsp; Prasadam total: ₹${pTotal} &nbsp;|&nbsp; <strong>Grand total: ₹${oTotal+pTotal}</strong></div>`;
+// ── Cart rendering ─────────────────────────────────────
+function cartRow(category, label, detail, fee, removeType) {
+  return `<div class="cart-row">
+    <div class="cart-row-info">
+      <span class="cart-row-cat">${category}</span>
+      <div class="cart-row-label">${label}</div>
+      <div class="cart-row-detail">${detail}</div>
+    </div>
+    <div class="cart-row-right">
+      <span class="cart-row-fee">${fee>0?'₹'+fee:'Free'}</span>
+      ${removeType?`<button class="btn ghost small" onclick="removeCartItem('${removeType}')">✕</button>`:''}
+    </div>
+  </div>`;
 }
+
+window.removeCartItem = function(type) {
+  TempleApp.page.removeFromCart(type);
+  renderCart(); updateSubmit();
+  if (type==='archana') renderOfferingsOrder();
+};
+
+function renderCart() {
+  const cart = TempleApp.page.getCart();
+  const badge      = $('#cart-badge');
+  const itemsPanel = $('#cart-items-panel');
+  const totalPanel = $('#cart-total-panel');
+  const checkout   = $('#cart-checkout');
+
+  $('#abh-form button[type="submit"]').textContent     = cart.abhishekam ? '↺ Update Abhishekam in Cart' : 'Add Abhishekam to Cart';
+  $('#archana-form button[type="submit"]').textContent = cart.archana    ? '↺ Update Archana in Cart'    : 'Add Archana to Cart';
+  $('#homam-form button[type="submit"]').textContent   = cart.homam      ? '↺ Update Homam in Cart'      : 'Add Homam to Cart';
+
+  if (cart.item_count===0) {
+    badge.style.display='none';
+    itemsPanel.innerHTML='<p class="empty-note">Your cart is empty. Add a darshan slot, puja, offering or prasadam above.</p>';
+    totalPanel.innerHTML='';
+    checkout.style.display='none';
+    return;
+  }
+
+  badge.style.display='inline';
+  badge.textContent=cart.item_count;
+  let html='';
+
+  if (cart.darshan) {
+    const type=DARSHAN_TYPES[cart.darshan.darshan_type];
+    const slot=DARSHAN_SLOTS.find(s=>s.id===cart.darshan.slot_id);
+    html += cartRow('Darshan', `${type.label}`, `${slot.label} (${slot.start}–${slot.end}) · ${cart.darshan.date} · ${cart.darshan.visitors} visitor${cart.darshan.visitors>1?'s':''}`, type.fee*cart.darshan.visitors, 'darshan');
+  }
+  if (cart.abhishekam) {
+    html += cartRow('Abhishekam Darshan','Abhishekam Darshan',`5:00am–6:00am · ${cart.abhishekam.date} · ${cart.abhishekam.pilgrims} pilgrim${cart.abhishekam.pilgrims>1?'s':''}`, 500*cart.abhishekam.pilgrims,'abhishekam');
+  }
+  if (cart.archana) {
+    html += cartRow('Archana','Archana',`Names: ${cart.archana.names_nakshatras.map(n=>n.name).join(', ')}`, 30*cart.archana.names_nakshatras.length,'archana');
+  }
+  if (cart.homam) {
+    html += cartRow('Homam','Homam (Sacred Fire Ritual)',`6:00am–8:00am · ${cart.homam.date} · ${cart.homam.participant_count} participant${cart.homam.participant_count>1?'s':''}`, 2500,'homam');
+  }
+  for (const o of cart.offerings) {
+    const c=OFFERINGS_CATALOG.find(x=>x.id===o.offering_id);
+    if(c&&o.quantity>0) html+=cartRow('Offering',c.label,`×${o.quantity}`,c.price*o.quantity,null);
+  }
+  for (const p of cart.prasadam) {
+    const c=PRASADAM_CATALOG.find(x=>x.id===p.prasadam_id);
+    if(c&&p.quantity>0) html+=cartRow('Prasadam',c.label,`×${p.quantity}`,c.price*p.quantity,null);
+  }
+
+  // Conflict: Darshan Slot 1 (6am–8am) and Homam (6am–8am) on the same date.
+  const slot1HomamConflict = cart.darshan && cart.darshan.slot_id === 1 &&
+                             cart.homam   && cart.homam.date === cart.darshan.date;
+  if (slot1HomamConflict) {
+    html += `<div class="conflict-warn">
+      <strong>Scheduling conflict</strong><br>
+      Darshan Slot 1 (6:00 am–8:00 am) and Homam (6:00 am–8:00 am) are at the same time on ${cart.darshan.date}.
+      Please remove one, or change Darshan to Slot 2 or later.
+    </div>`;
+  }
+
+  itemsPanel.innerHTML = html;
+  totalPanel.innerHTML = `<div class="info-box" style="margin-top:10px"><strong>Cart total: ₹${cart.total}</strong></div>`;
+  checkout.style.display = 'block';
+  $('#cart-book-btn').disabled = slot1HomamConflict;
+  $('#cart-book-btn').title = slot1HomamConflict
+    ? 'Resolve the scheduling conflict above before booking.'
+    : '';
+}
+
+// ── Reset page ─────────────────────────────────────────
+function resetPage() {
+  TempleApp.page.resetCart();
+  const nextDay = new Date(); nextDay.setDate(nextDay.getDate() + 1);
+  $('#trip-date').value = nextDay.toISOString().slice(0, 10);
+  $('#trip-name').value = '';
+  $('#trip-contact').value = '';
+  selectedSlot = null;
+  selectedType = 'free';
+  $('#d-visitors').value = 1;
+  $$('#type-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.type === 'free');
+    t.setAttribute('aria-checked', t.dataset.type === 'free' ? 'true' : 'false');
+  });
+  $('#a-pilgrims').value = 1;
+  $('#archana-names').innerHTML = `<div class="form-row archana-name-row">
+    <div><label>Name</label><input type="text" class="arc-name" placeholder="Full name"></div>
+    <div><label>Nakshatra (optional)</label><input type="text" class="arc-nakshatra" placeholder="Birth star"></div>
+  </div>`;
+  $('#hom-count').value = 1;
+  $('#hom-purpose').value = 'general';
+  renderSlots();
+  renderOfferingsOrder();
+  renderPrasadamOrder();
+  renderCart();
+  updateSubmit();
+}
+
+$('#cart-reset-btn').addEventListener('click', resetPage);
+
+// ── Cart confirm ───────────────────────────────────────
+$('#cart-book-btn').addEventListener('click', () => {
+  const name = $('#trip-name').value.trim();
+  if (!name) { alert('Please enter your name in the "Your Visit" section at the top.'); $('#trip-name').focus(); return; }
+  const cart = TempleApp.page.getCart();
+  if (cart.darshan?.slot_id === 1 && cart.homam && cart.homam.date === cart.darshan.date) {
+    alert('Scheduling conflict: Darshan Slot 1 and Homam are both at 6:00 am–8:00 am on the same date. Please remove one before confirming.');
+    return;
+  }
+  const result = TempleApp.page.confirmCart({ name, contact: $('#trip-contact').value.trim() });
+  if (!result.ok) { alert(result.reason); return; }
+  renderBookings();
+  resetPage();
+  window.printPilgrimage(result.reference);
+});
+
+// ── PDF / Print ────────────────────────────────────────
+window.printPilgrimage = function(ref) {
+  const state = TempleApp.page.getState();
+  const p = state.confirmed_pilgrimages.find(p=>p.ref===ref);
+  if (!p) return;
+  const rows = p.lineItems.map(item=>`
+    <tr>
+      <td><strong>${item.category}</strong></td>
+      <td>${item.label}</td>
+      <td style="color:#6b4c2a;font-size:.88rem">${item.detail}</td>
+      <td style="text-align:right">${item.fee>0?'₹'+item.fee:'Free'}</td>
+    </tr>`).join('');
+  const w = window.open('','_blank','width=720,height=840');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Confirmation ${p.ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:640px;margin:40px auto;padding:20px;color:#1a0a00}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.5rem;font-weight:bold;color:#8b1a1a}
+.tsub{color:#6b4c2a;font-size:.9rem;margin-top:4px}
+.ref-box{background:#fdf6e3;border:2px solid #c8960c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.ref-label{font-size:.82rem;color:#6b4c2a;text-transform:uppercase;letter-spacing:.06em}
+.ref-num{font-size:1.6rem;font-weight:bold;color:#8b1a1a;letter-spacing:.05em}
+.meta{font-size:.9rem;color:#6b4c2a;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;margin-bottom:20px}
+th{text-align:left;padding:7px 8px;background:#fdf6e3;border-bottom:2px solid #c8960c;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:#6b4c2a}
+td{padding:8px;border-bottom:1px solid #e8d8b0;font-size:.9rem;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.tot{font-size:1.1rem;font-weight:bold;text-align:right;padding:12px 8px;border-top:2px solid #c8960c;color:#8b1a1a}
+.foot{color:#6b4c2a;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #e8d8b0}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#8b1a1a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div style="font-size:2.2rem;margin-bottom:6px">ॐ</div>
+  <div class="tname">Sri Meenakshi Amman Temple</div>
+  <div class="tsub">Madurai, Tamil Nadu — Pilgrimage Booking Confirmation</div>
+</div>
+<div class="ref-box">
+  <div class="ref-label">Booking Reference</div>
+  <div class="ref-num">${p.ref}</div>
+</div>
+<div class="meta">Date of visit: <strong>${p.date}</strong> &nbsp;·&nbsp; Lead pilgrim: <strong>${p.name}</strong>${p.contact?' &nbsp;·&nbsp; Contact: '+p.contact:''}</div>
+<table>
+  <tr><th>Category</th><th>Item</th><th>Details</th><th style="text-align:right">Amount</th></tr>
+  ${rows}
+</table>
+<div class="tot">Grand Total: ₹${p.total}</div>
+<p class="foot">Demo portal — this is a simulated booking. Nothing is charged or reserved for real.<br>Sri Meenakshi Amman Temple · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+};
 
 // ── Bookings panel ─────────────────────────────────────
 function renderBookings() {
   const state = TempleApp.page.getState();
   const panel = $('#bookings-panel');
-  const all = [
-    ...state.active_bookings.darshan.map(b => ({ ...b, kind: 'Darshan' })),
-    ...state.active_bookings.abhishekam.map(b => ({ ...b, kind: 'Abhishekam Darshan' })),
-    ...state.active_bookings.archana.map(b => ({ ...b, kind: 'Archana' })),
-    ...state.active_bookings.homam.map(b => ({ ...b, kind: 'Homam' }))
-  ];
-  if (!all.length) { panel.innerHTML = '<p class="empty-note">No active bookings.</p>'; return; }
-  panel.innerHTML = all.map(b => `
+  const pils  = state.confirmed_pilgrimages||[];
+  if (!pils.length) { panel.innerHTML='<p class="empty-note">No confirmed pilgrimages yet.</p>'; return; }
+  panel.innerHTML = pils.map(p=>`
     <div class="booking-item">
-      <div class="booking-ref">${b.ref}</div>
-      <div>${b.kind} &mdash; ${b.date}</div>
-      <div style="font-size:.85rem;color:var(--mute)">${b.name}</div>
+      <div class="booking-ref">${p.ref}</div>
+      <div>Pilgrimage Booking &mdash; ${p.date}</div>
+      <div style="font-size:.85rem;color:var(--mute)">${p.name}${p.contact?' · '+p.contact:''} &nbsp;·&nbsp; ₹${p.total}</div>
+      <div style="font-size:.82rem;color:var(--mute);margin-top:2px">${p.lineItems.map(i=>i.category).join(' · ')}</div>
+      <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost small" onclick="printPilgrimage('${p.ref}')">Print / PDF</button>
+        <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="cancelBooking('${p.ref}')">Cancel Booking</button>
+      </div>
     </div>`).join('');
 }
+
+// ── Cancel booking ─────────────────────────────────────
+window.cancelBooking = function(ref) {
+  const state = TempleApp.page.getState();
+  const p = state.confirmed_pilgrimages.find(p => p.ref === ref);
+  if (!p) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'assistant-review';
+  dialog.innerHTML = `
+    <h2 style="color:var(--bad)">Cancel this booking?</h2>
+    <p>Booking <strong>${p.ref}</strong> for <strong>${p.name}</strong> on <strong>${p.date}</strong> will be cancelled. This cannot be undone.</p>
+    <dl>
+      <dt>Items</dt><dd>${p.lineItems.map(i=>i.category+': '+i.label).join('<br>')}</dd>
+      <dt>Total</dt><dd>₹${p.total}</dd>
+    </dl>
+    <button id="dlg-confirm" class="btn" style="background:var(--bad);border-color:var(--bad)">Yes, cancel booking</button>
+    <button id="dlg-keep" class="btn ghost assistant-decline">Keep booking</button>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.querySelector('#dlg-keep').onclick  = () => { dialog.close(); dialog.remove(); };
+  dialog.querySelector('#dlg-confirm').onclick = () => {
+    dialog.close(); dialog.remove();
+    const result = TempleApp.page.cancelPilgrimage({ reference: ref, name: p.name });
+    if (!result.ok) { alert(result.reason); return; }
+    renderBookings();
+    printCancellation(p);
+  };
+};
+
+// ── Cancellation PDF ───────────────────────────────────
+window.printCancellation = function(p) {
+  const rows = p.lineItems.map(item=>`
+    <tr>
+      <td><strong>${item.category}</strong></td>
+      <td>${item.label}</td>
+      <td style="color:#6b4c2a;font-size:.88rem">${item.detail}</td>
+      <td style="text-align:right">${item.fee>0?'₹'+item.fee:'Free'}</td>
+    </tr>`).join('');
+  const cancelDate = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const w = window.open('','_blank','width=720,height=840');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Cancellation ${p.ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:640px;margin:40px auto;padding:20px;color:#1a0a00}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.5rem;font-weight:bold;color:#8b1a1a}
+.tsub{color:#6b4c2a;font-size:.9rem;margin-top:4px}
+.cancel-box{background:#fef2f2;border:2px solid #b91c1c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.cancel-label{font-size:.82rem;color:#b91c1c;text-transform:uppercase;letter-spacing:.06em}
+.cancel-ref{font-size:1.6rem;font-weight:bold;color:#b91c1c;letter-spacing:.05em}
+.cancel-date{font-size:.88rem;color:#6b4c2a;margin-top:4px}
+.meta{font-size:.9rem;color:#6b4c2a;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;margin-bottom:20px}
+th{text-align:left;padding:7px 8px;background:#fdf6e3;border-bottom:2px solid #c8960c;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:#6b4c2a}
+td{padding:8px;border-bottom:1px solid #e8d8b0;font-size:.9rem;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.tot{font-size:1.1rem;font-weight:bold;text-align:right;padding:12px 8px;border-top:2px solid #c8960c;color:#8b1a1a}
+.foot{color:#6b4c2a;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #e8d8b0}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#8b1a1a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div style="font-size:2.2rem;margin-bottom:6px">ॐ</div>
+  <div class="tname">Sri Meenakshi Amman Temple</div>
+  <div class="tsub">Madurai, Tamil Nadu — Booking Cancellation Confirmation</div>
+</div>
+<div class="cancel-box">
+  <div class="cancel-label">Cancelled — Booking Reference</div>
+  <div class="cancel-ref">${p.ref}</div>
+  <div class="cancel-date">Cancellation processed: ${cancelDate}</div>
+</div>
+<div class="meta">Original visit date: <strong>${p.date}</strong> &nbsp;·&nbsp; Lead pilgrim: <strong>${p.name}</strong>${p.contact?' &nbsp;·&nbsp; Contact: '+p.contact:''}</div>
+<table>
+  <tr><th>Category</th><th>Item</th><th>Details</th><th style="text-align:right">Amount</th></tr>
+  ${rows}
+</table>
+<div class="tot">Cancelled Total: ₹${p.total}</div>
+<p class="foot">Demo portal — this is a simulated cancellation. Nothing is charged or refunded for real.<br>Sri Meenakshi Amman Temple · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+};
 
 // ── Init ───────────────────────────────────────────────
 renderOfferingsOrder();
 renderPrasadamOrder();
+renderCart();
 renderBookings();
 </script>
 

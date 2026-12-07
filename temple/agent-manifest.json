@@ -18,8 +18,8 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
-    "mock": false,
+    "base_url": "browser://mock",
+    "mock": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
@@ -76,7 +76,14 @@
       "book_homam",
       "cancel_homam",
       "order_offerings",
-      "order_prasadam"
+      "order_prasadam",
+      "add_darshan_to_cart",
+      "add_abhishekam_to_cart",
+      "add_archana_to_cart",
+      "add_homam_to_cart",
+      "remove_from_cart",
+      "confirm_cart",
+      "cancel_pilgrimage"
     ]
   }
 }
