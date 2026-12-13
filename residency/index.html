@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sri Meenakshi Residency</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Sri Meenakshi Residency</h1>
+  <p class="subtitle">5-min walk from the east gopuram &nbsp;&middot;&nbsp; Vegetarian meals only &nbsp;&middot;&nbsp; Madurai, Tamil Nadu</p>
+</header>
+<div class="gold-bar"></div>
+
+<!-- Hero banner -->
+<div class="site-hero" id="site-hero">
+  <img
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Madurai_Meenakshi_Amman_Temple.jpg/1200px-Madurai_Meenakshi_Amman_Temple.jpg"
+    alt="Meenakshi Temple, Madurai"
+    class="hero-img"
+    onerror="this.style.display='none'; document.getElementById('hero-fallback').style.display='flex'">
+  <div id="hero-fallback" class="hero-css-fallback" style="display:none">
+    <div class="hero-icon">🏨</div>
+    <div class="hero-text">
+      <h2>Sri Meenakshi Residency</h2>
+      <p>Peaceful stay steps from the sacred gopuram</p>
+    </div>
+  </div>
+  <div class="hero-caption">
+    A peaceful retreat 5 minutes from the east gopuram &mdash; wake up to temple bells
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- ══ Left column ══ -->
+  <div>
+
+    <!-- Stay details -->
+    <section class="card">
+      <h2>Your Stay</h2>
+      <div class="form-row">
+        <div>
+          <label for="trip-checkin">Check-in date</label>
+          <input type="date" id="trip-checkin">
+        </div>
+        <div>
+          <label for="trip-checkout">Check-out date</label>
+          <input type="date" id="trip-checkout">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="trip-guests">Guests</label>
+          <input type="number" id="trip-guests" min="1" max="10" value="2">
+        </div>
+        <div>
+          <label for="trip-name">Lead guest name</label>
+          <input type="text" id="trip-name" placeholder="Full name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="trip-contact">Contact (phone / email)</label>
+          <input type="text" id="trip-contact" placeholder="Optional">
+        </div>
+        <div></div>
+      </div>
+      <div class="info-box" style="margin-bottom:0">
+        <strong>Check-in:</strong> 11:00 am &nbsp;|&nbsp; <strong>Check-out:</strong> 10:00 am<br>
+        Early check-in / late check-out within 1 hour: ₹300/hour. Beyond 1 hour: full extra night charged.
+      </div>
+    </section>
+
+    <!-- Available rooms -->
+    <section class="card">
+      <h2>Available Rooms</h2>
+      <p style="font-size:.9rem;margin:0 0 14px;color:var(--mute)">Click <strong>Select</strong> to pick a room for the booking form below.</p>
+      <div class="rooms-grid" id="rooms-grid"></div>
+    </section>
+
+    <!-- Booking form -->
+    <section class="card" id="booking-section">
+      <h2>Book Your Room</h2>
+      <form id="booking-form" autocomplete="off">
+
+        <div class="form-row" style="margin-bottom:14px">
+          <div>
+            <label for="book-room">Room type</label>
+            <select id="book-room">
+              <option value="">— Select a room —</option>
+              <option value="standard_suite">Standard Suite — ₹1,200/night (max 2 guests)</option>
+              <option value="family_suite">Family Suite — ₹2,400/night (max 4 guests)</option>
+              <option value="deluxe_suite">Deluxe Suite — ₹3,200/night, gopuram view (max 2 guests)</option>
+            </select>
+          </div>
+          <div id="nights-display" style="display:flex;flex-direction:column;justify-content:flex-end">
+            <label>&nbsp;</label>
+            <div class="price-display" id="nights-info" style="color:var(--mute);font-weight:normal;font-size:.88rem">Select dates above</div>
+          </div>
+        </div>
+
+        <!-- Meal plan -->
+        <details open style="margin-bottom:14px">
+          <summary style="cursor:pointer;font-size:.95rem;font-weight:bold;color:var(--primary);margin-bottom:8px">Meal Plan <span style="font-weight:normal;color:var(--mute);font-size:.85rem">(optional — all vegetarian)</span></summary>
+          <div id="meals-list"></div>
+        </details>
+
+        <!-- Add-ons -->
+        <details style="margin-bottom:14px">
+          <summary style="cursor:pointer;font-size:.95rem;font-weight:bold;color:var(--primary);margin-bottom:8px">Early / Late Add-ons</summary>
+          <div class="form-row" style="margin-top:8px">
+            <div>
+              <label for="early-hours">Early check-in (hours before 11am)</label>
+              <input type="number" id="early-hours" min="0" max="2" step="0.5" value="0" placeholder="0">
+            </div>
+            <div>
+              <label for="late-hours">Late check-out (hours after 10am)</label>
+              <input type="number" id="late-hours" min="0" max="2" step="0.5" value="0" placeholder="0">
+            </div>
+          </div>
+          <p style="font-size:.82rem;color:var(--mute);margin:4px 0 0">0–1 hour: ₹300/hour. More than 1 hour: full extra night at room rate.</p>
+        </details>
+
+        <!-- Live quote -->
+        <div id="quote-panel" style="display:none" class="quote-box">
+          <div id="quote-lines"></div>
+        </div>
+
+        <button type="submit" class="btn" id="book-submit">Book Room</button>
+      </form>
+    </section>
+
+    <!-- Active bookings -->
+    <section class="card">
+      <h2>Your Bookings &nbsp;<span style="font-size:.8rem;font-weight:normal;color:var(--mute)">(demo — cleared on refresh)</span></h2>
+      <div id="bookings-panel"><p class="empty-note">No bookings yet.</p></div>
+    </section>
+
+  </div>
+
+  <!-- ══ Right column: Assistant ══ -->
+  <div>
+    <section class="card assistant-card" aria-label="Residency assistant">
+      <h2>Residency Assistant</h2>
+      <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
+      <div id="agent-app"></div>
+    </section>
+  </div>
+
+</div><!-- .page-wrap -->
+
+<footer>
+  Sri Meenakshi Residency &mdash; Madurai, Tamil Nadu &mdash; Demo portal for the
+  <a href="https://cognizant-agenticweb.devpost.com/" target="_blank" rel="noopener">Open Agentic Web Challenge</a>
+</footer>
+
+<script type="module">
+import { ResidencyApp, ROOM_CATALOG, MEAL_CATALOG } from './js/residency.js';
+
+const $ = s => document.querySelector(s);
+
+// ── Default dates ──────────────────────────────────────
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+const dayAfter  = new Date(tomorrow);
+dayAfter.setDate(dayAfter.getDate() + 1);
+const ISO = d => d.toISOString().slice(0, 10);
+$('#trip-checkin').value  = ISO(tomorrow);
+$('#trip-checkout').value = ISO(dayAfter);
+
+// Keep booking dates in sync with top-level dates
+$('#trip-checkin').addEventListener('change',  updateNightsDisplay);
+$('#trip-checkout').addEventListener('change', updateNightsDisplay);
+
+function updateNightsDisplay() {
+  const ci = $('#trip-checkin').value;
+  const co = $('#trip-checkout').value;
+  if (!ci || !co) { $('#nights-info').textContent = 'Select dates above'; return; }
+  const n = Math.round((new Date(co) - new Date(ci)) / (1000*60*60*24));
+  $('#nights-info').textContent = n <= 0
+    ? 'Check-out must be after check-in'
+    : `${n} night${n > 1 ? 's' : ''} · ${ci} → ${co}`;
+  updateQuote();
+}
+
+// ── Room cards ─────────────────────────────────────────
+function renderRooms() {
+  const grid = $('#rooms-grid');
+  grid.innerHTML = '';
+  for (const room of ROOM_CATALOG) {
+    const card = document.createElement('div');
+    card.className = 'room-card';
+    card.id = `room-${room.id}`;
+    card.innerHTML = `
+      <div class="room-header">
+        <strong>${room.label}</strong>
+        ${room.id === 'deluxe_suite' ? '<span class="badge badge-view">Gopuram view</span>' : ''}
+      </div>
+      <div class="room-beds">${room.beds}</div>
+      <div class="room-features">${room.features}</div>
+      <div class="room-rate">₹${room.rate.toLocaleString('en-IN')}/night</div>
+      <div class="room-capacity">Max ${room.max_guests} guests</div>
+      <button class="btn" style="margin-top:10px" data-room="${room.id}">Select this room</button>
+    `;
+    grid.append(card);
+  }
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-room]');
+    if (!btn) return;
+    selectRoom(btn.dataset.room);
+  });
+}
+
+function selectRoom(id) {
+  $('#book-room').value = id;
+  document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`room-${id}`)?.classList.add('selected');
+  $('#booking-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  updateQuote();
+}
+
+$('#book-room').addEventListener('change', () => {
+  const id = $('#book-room').value;
+  document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
+  if (id) document.getElementById(`room-${id}`)?.classList.add('selected');
+  updateQuote();
+});
+
+// ── Meal plan rows ─────────────────────────────────────
+function renderMeals() {
+  const list = $('#meals-list');
+  list.innerHTML = '';
+  for (const meal of MEAL_CATALOG) {
+    const row = document.createElement('div');
+    row.className = 'meal-row';
+    row.innerHTML = `
+      <span class="meal-label">${meal.label}</span>
+      <span class="meal-price">₹${meal.price}/person/day</span>
+      <div class="meal-controls">
+        <input type="checkbox" id="meal-${meal.id}" data-meal="${meal.id}" aria-label="Include ${meal.label}">
+        <label for="meal-${meal.id}">Include</label>
+        <input type="number" id="meal-p-${meal.id}" min="1" max="10" value="2" style="width:56px;padding:4px 6px" aria-label="Persons for ${meal.label}">
+        <label>pax</label>
+      </div>
+    `;
+    list.append(row);
+    row.querySelector(`#meal-${meal.id}`).addEventListener('change', updateQuote);
+    row.querySelector(`#meal-p-${meal.id}`).addEventListener('input', updateQuote);
+  }
+}
+
+function getSelectedMeals() {
+  return MEAL_CATALOG
+    .filter(m => document.getElementById(`meal-${m.id}`)?.checked)
+    .map(m => ({
+      meal_id: m.id,
+      persons: parseInt(document.getElementById(`meal-p-${m.id}`)?.value) || 1
+    }));
+}
+
+$('#early-hours').addEventListener('input', updateQuote);
+$('#late-hours').addEventListener('input',  updateQuote);
+
+// ── Live quote ─────────────────────────────────────────
+function updateQuote() {
+  const roomId   = $('#book-room').value;
+  const checkin  = $('#trip-checkin').value;
+  const checkout = $('#trip-checkout').value;
+  const guests   = parseInt($('#trip-guests').value) || 1;
+  const panel    = $('#quote-panel');
+  const lines    = $('#quote-lines');
+
+  if (!roomId || !checkin || !checkout) { panel.style.display = 'none'; return; }
+
+  const result = ResidencyApp.page.quoteStay({
+    room_id:             roomId,
+    checkin,
+    checkout,
+    guests,
+    meals_per_day:       getSelectedMeals(),
+    early_checkin_hours: parseFloat($('#early-hours').value) || 0,
+    late_checkout_hours: parseFloat($('#late-hours').value)  || 0
+  });
+
+  if (!result.ok) { panel.style.display = 'none'; return; }
+
+  panel.style.display = '';
+  lines.innerHTML = result.line_items.map(li =>
+    `<div class="quote-row"><span>${li.label}</span><span>₹${li.amount.toLocaleString('en-IN')}</span></div>`
+  ).join('') + `<div class="quote-total"><span>Total</span><span>${result.total}</span></div>`;
+}
+
+// ── Booking form submit ────────────────────────────────
+$('#booking-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name    = $('#trip-name').value.trim();
+  const contact = $('#trip-contact').value.trim();
+  if (!name) { alert('Please enter your name in "Your Stay" at the top.'); $('#trip-name').focus(); return; }
+  const roomId = $('#book-room').value;
+  if (!roomId) { alert('Please select a room type.'); $('#book-room').focus(); return; }
+
+  const result = ResidencyApp.page.bookRoom({
+    room_id:             roomId,
+    checkin:             $('#trip-checkin').value,
+    checkout:            $('#trip-checkout').value,
+    guests:              parseInt($('#trip-guests').value) || 1,
+    name,
+    contact,
+    meals_per_day:       getSelectedMeals(),
+    early_checkin_hours: parseFloat($('#early-hours').value) || 0,
+    late_checkout_hours: parseFloat($('#late-hours').value)  || 0
+  });
+
+  if (!result.ok) { alert(result.reason); return; }
+  renderBookings();
+  printBookingConfirmation(result);
+
+  // Reset form
+  $('#book-room').value = '';
+  $('#early-hours').value = 0;
+  $('#late-hours').value  = 0;
+  MEAL_CATALOG.forEach(m => {
+    const cb = document.getElementById(`meal-${m.id}`);
+    if (cb) cb.checked = false;
+  });
+  document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
+  $('#quote-panel').style.display = 'none';
+});
+
+// ── Render bookings ────────────────────────────────────
+function renderBookings() {
+  const state  = ResidencyApp.page.getState();
+  const panel  = $('#bookings-panel');
+  const active = state.active_bookings;
+  if (!active.length) { panel.innerHTML = '<p class="empty-note">No bookings yet.</p>'; return; }
+  panel.innerHTML = active.map(b => {
+    const room = ROOM_CATALOG.find(r => r.id === b.room_id);
+    const n    = Math.round((new Date(b.checkout) - new Date(b.checkin)) / (1000*60*60*24));
+    return `
+      <div class="booking-item">
+        <div class="booking-ref">${b.ref}</div>
+        <div style="font-weight:bold;margin-bottom:2px">${room?.label || b.room_id}</div>
+        <div style="font-size:.85rem;color:var(--mute)">${b.checkin} → ${b.checkout} &nbsp;·&nbsp; ${n} night${n>1?'s':''} &nbsp;·&nbsp; ${b.guests} guest${b.guests>1?'s':''} &nbsp;·&nbsp; ${b.name}${b.contact?' · '+b.contact:''}</div>
+        <div style="font-size:.88rem;font-weight:bold;color:var(--primary);margin-top:2px">₹${b.total.toLocaleString('en-IN')}</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost small" onclick="window.printBookingRef('${b.ref}')">Print / PDF</button>
+          <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="window.cancelBookingPrompt('${b.ref}', '${b.name.replace(/'/g,"\\'")}')">Cancel Booking</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Cancel prompt ──────────────────────────────────────
+window.cancelBookingPrompt = function(ref, name) {
+  const state = ResidencyApp.page.getState();
+  const b = state.active_bookings.find(x => x.ref === ref);
+  if (!b) return;
+  const room = ROOM_CATALOG.find(r => r.id === b.room_id);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'assistant-review';
+  dialog.innerHTML = `
+    <h2 style="color:var(--bad)">Cancel this booking?</h2>
+    <p>Booking <strong>${b.ref}</strong> for <strong>${b.name}</strong> will be cancelled.</p>
+    <dl>
+      <dt>Room</dt><dd>${room?.label || b.room_id}</dd>
+      <dt>Dates</dt><dd>${b.checkin} → ${b.checkout}</dd>
+      <dt>Total</dt><dd>₹${b.total.toLocaleString('en-IN')}</dd>
+    </dl>
+    <button id="dlg-confirm" class="btn" style="background:var(--bad);border-color:var(--bad)">Yes, cancel booking</button>
+    <button id="dlg-keep" class="btn ghost assistant-decline">Keep booking</button>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.querySelector('#dlg-keep').onclick = () => { dialog.close(); dialog.remove(); };
+  dialog.querySelector('#dlg-confirm').onclick = () => {
+    dialog.close(); dialog.remove();
+    const result = ResidencyApp.page.cancelBooking({ reference: ref, name });
+    if (!result.ok) { alert(result.reason); return; }
+    renderBookings();
+    printCancellationDoc(b, room);
+  };
+};
+
+// ── Print confirmation ─────────────────────────────────
+window.printBookingRef = function(ref) {
+  const b = ResidencyApp.page.getState().active_bookings.find(x => x.ref === ref);
+  if (b) {
+    const room = ROOM_CATALOG.find(r => r.id === b.room_id);
+    printBookingConfirmation({ ...b, reference: b.ref, room: room?.label || b.room_id, beds: room?.beds, features: room?.features, nights: Math.round((new Date(b.checkout)-new Date(b.checkin))/(1000*60*60*24)), line_items: b.lineItems, total: `₹${b.total}`, checkin_time: '11:00 am', checkout_time: '10:00 am' });
+  }
+};
+
+function printBookingConfirmation(r) {
+  const ref   = r.reference || r.ref;
+  const rows  = (r.line_items || []).map(li =>
+    `<tr><td>${li.label}</td><td style="text-align:right">₹${li.amount.toLocaleString('en-IN')}</td></tr>`
+  ).join('');
+  const w = window.open('','_blank','width=720,height=800');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Booking ${ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:40px auto;padding:20px;color:#0d1f15}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.4rem;font-weight:bold;color:#1b5e38}
+.tsub{color:#3d6b50;font-size:.9rem;margin-top:4px}
+.ref-box{background:#e8f5ec;border:2px solid #c8960c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.ref-label{font-size:.82rem;color:#3d6b50;text-transform:uppercase;letter-spacing:.06em}
+.ref-num{font-size:1.6rem;font-weight:bold;color:#1b5e38;letter-spacing:.05em}
+.meta{font-size:.9rem;color:#3d6b50;margin-bottom:16px}
+.detail-box{background:#e8f5ec;border:1px solid #c8e0d0;border-radius:8px;padding:14px 20px;margin-bottom:16px}
+.detail-box dt{font-size:.82rem;color:#3d6b50;margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+.detail-box dd{margin:0;font-size:.95rem;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}
+td{padding:6px 4px;border-bottom:1px solid #c8e0d0;font-size:.9rem}
+tr:last-child td{border-bottom:none}
+.tot{text-align:right;font-size:1.1rem;font-weight:bold;color:#1b5e38;padding:10px 0;border-top:2px solid #c8960c;margin-top:10px}
+.foot{color:#3d6b50;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #c8e0d0}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#1b5e38;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div class="tname">Sri Meenakshi Residency</div>
+  <div class="tsub">Madurai, Tamil Nadu — Booking Confirmation</div>
+</div>
+<div class="ref-box">
+  <div class="ref-label">Booking Reference</div>
+  <div class="ref-num">${ref}</div>
+</div>
+<div class="meta">Lead guest: <strong>${r.name}</strong>${r.contact?' &nbsp;·&nbsp; '+r.contact:''}</div>
+<dl class="detail-box">
+  <dt>Room</dt><dd>${r.room}</dd>
+  <dt>Beds</dt><dd>${r.beds || ''}</dd>
+  <dt>Features</dt><dd>${r.features || ''}</dd>
+  <dt>Check-in</dt><dd>${r.checkin} at ${r.checkin_time || '11:00 am'}</dd>
+  <dt>Check-out</dt><dd>${r.checkout} at ${r.checkout_time || '10:00 am'}</dd>
+  <dt>Nights</dt><dd>${r.nights}</dd>
+  <dt>Guests</dt><dd>${r.guests}</dd>
+</dl>
+<table>${rows}</table>
+<div class="tot">Total: ${r.total}</div>
+<p class="foot">Demo portal — this is a simulated booking. Nothing is charged or reserved for real.<br>Sri Meenakshi Residency · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+}
+
+function printCancellationDoc(b, room) {
+  const cancelDate = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const w = window.open('','_blank','width=720,height=600');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Cancellation ${b.ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:40px auto;padding:20px;color:#0d1f15}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.4rem;font-weight:bold;color:#1b5e38}
+.cancel-box{background:#fef2f2;border:2px solid #b91c1c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.cancel-label{font-size:.82rem;color:#b91c1c;text-transform:uppercase;letter-spacing:.06em}
+.cancel-ref{font-size:1.6rem;font-weight:bold;color:#b91c1c}
+.cancel-date{font-size:.88rem;color:#3d6b50;margin-top:4px}
+.meta{font-size:.9rem;color:#3d6b50;margin-bottom:16px}
+dl{background:#e8f5ec;border:1px solid #c8e0d0;border-radius:8px;padding:14px 20px;margin-bottom:16px}
+dt{font-size:.82rem;color:#3d6b50;margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+dd{margin:0;font-size:.95rem}
+.foot{color:#3d6b50;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #c8e0d0}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#1b5e38;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div class="tname">Sri Meenakshi Residency</div>
+</div>
+<div class="cancel-box">
+  <div class="cancel-label">Cancelled — Booking Reference</div>
+  <div class="cancel-ref">${b.ref}</div>
+  <div class="cancel-date">Cancellation processed: ${cancelDate}</div>
+</div>
+<div class="meta">Guest: <strong>${b.name}</strong></div>
+<dl>
+  <dt>Room</dt><dd>${room?.label || b.room_id}</dd>
+  <dt>Check-in</dt><dd>${b.checkin}</dd>
+  <dt>Check-out</dt><dd>${b.checkout}</dd>
+  <dt>Guests</dt><dd>${b.guests}</dd>
+  <dt>Amount</dt><dd>₹${b.total.toLocaleString('en-IN')}</dd>
+</dl>
+<p class="foot">Demo portal — this is a simulated cancellation. Nothing is refunded for real.<br>Sri Meenakshi Residency · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+}
+
+// ── Init ───────────────────────────────────────────────
+renderRooms();
+renderMeals();
+renderBookings();
+updateNightsDisplay();
+</script>
+
+<script type="module" src="site.js"></script>
+</body>
+</html>

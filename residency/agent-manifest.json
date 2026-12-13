@@ -1,0 +1,76 @@
+{
+  "brand": "Sri Meenakshi Residency",
+  "networks": [
+    {
+      "name": "meenakshi_residency",
+      "front_man": "meenakshi_residency_assistant",
+      "hocon": "./meenakshi_residency.network.json",
+      "description": "Book rooms, quote stays with meals and add-ons, and manage reservations at a heritage guesthouse 5 minutes from Meenakshi Temple.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What rooms are available from December 19th to 21st for 2 guests?",
+        "Book the Deluxe Suite for 2 nights from December 19th.",
+        "Quote a stay in the Family Suite for 4 people with breakfast and dinner.",
+        "What is the check-in time and meal policy?",
+        "Book the Standard Suite from December 20th to 22nd for 2 guests.",
+        "Cancel my booking SMR-ABCDE."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://brseeni.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only responds to requests from partner sites in allowed_peers."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "meenakshi_residency",
+    "front_man": "meenakshi_residency_assistant",
+    "available": false,
+    "reason": "Static bundle; MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1b5e38"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "meenakshi_residency",
+        "front_man": "meenakshi_residency_assistant",
+        "aliases": ["meenakshi_residency", "meenakshi_residency_assistant", "sri_meenakshi_residency"],
+        "url": "meenakshi_residency"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_residency_state",
+      "search_rooms",
+      "quote_stay",
+      "book_room",
+      "cancel_booking"
+    ]
+  }
+}
