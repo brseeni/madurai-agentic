@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madurai Heritage Guides</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Madurai Heritage Guides</h1>
+  <p class="subtitle">Expert-guided tours of the Meenakshi Temple &amp; Old Madurai</p>
+</header>
+<div class="gold-bar"></div>
+
+<!-- Hero banner -->
+<div class="site-hero" id="site-hero">
+  <img
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Madurai_Meenakshi_Amman_Temple.jpg/1200px-Madurai_Meenakshi_Amman_Temple.jpg"
+    alt="Meenakshi Temple Gopuram, Madurai"
+    class="hero-img"
+    onerror="this.style.display='none'; document.getElementById('hero-fallback').style.display='flex'">
+  <div id="hero-fallback" class="hero-css-fallback" style="display:none">
+    <div class="hero-icon">🏛️</div>
+    <div class="hero-text">
+      <h2>Madurai Heritage Guides</h2>
+      <p>Walk the ancient lanes of Madurai with an expert guide</p>
+    </div>
+  </div>
+  <div class="hero-caption">
+    Walk the sacred lanes of Madurai with a knowledgeable heritage guide
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- ══ Left column: Content ══ -->
+  <div>
+
+    <!-- Visitor details -->
+    <section class="card" id="trip-card">
+      <h2>Your Visit</h2>
+      <p style="font-size:.9rem;margin:0 0 12px;color:var(--mute)">Enter once — your name and contact are auto-filled in the booking form below.</p>
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+        <div>
+          <label for="trip-date">Visit date</label>
+          <input type="date" id="trip-date">
+        </div>
+        <div>
+          <label for="trip-name">Your name</label>
+          <input type="text" id="trip-name" placeholder="Full name">
+        </div>
+        <div>
+          <label for="trip-contact">Contact (phone / email)</label>
+          <input type="text" id="trip-contact" placeholder="Optional">
+        </div>
+      </div>
+    </section>
+
+    <!-- Tour packages -->
+    <section class="card">
+      <h2>Tour Packages</h2>
+      <p style="font-size:.9rem;margin:0 0 14px;color:var(--mute)">Click <strong>Select</strong> on any package to pre-fill the booking form below.</p>
+      <div class="packages-grid" id="packages-grid"></div>
+    </section>
+
+    <!-- Booking form -->
+    <section class="card" id="booking-section">
+      <h2>Book a Tour</h2>
+      <form id="booking-form" autocomplete="off">
+        <div class="form-row">
+          <div>
+            <label for="book-package">Tour Package</label>
+            <select id="book-package">
+              <option value="">— Select a package —</option>
+              <option value="inner_sanctum">Temple Inner Sanctum Tour (2 hrs)</option>
+              <option value="heritage_walk">Old Madurai Heritage Walk (3 hrs)</option>
+              <option value="full_day">Full-day Madurai Experience (7 hrs)</option>
+              <option value="sunrise_alagar">Sunrise Temple &amp; Alagar Kovil (8 hrs)</option>
+              <option value="photography_tour">Gopuram Photography Tour (4 hrs)</option>
+            </select>
+          </div>
+          <div>
+            <label for="book-date">Tour Date</label>
+            <input type="date" id="book-date">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="book-group">Group Size (1–10)</label>
+            <input type="number" id="book-group" min="1" max="10" value="1">
+          </div>
+          <div>
+            <label>Estimated Total</label>
+            <div class="price-display" id="price-preview">Select a package</div>
+          </div>
+        </div>
+        <div id="sunrise-note" class="info-box" style="display:none;margin-bottom:10px">
+          <strong>Note:</strong> The Sunrise &amp; Alagar Kovil tour starts at 6:00 am.
+          You must have <strong>Slot 1 darshan</strong> (6:00–8:00 am) booked at the Meenakshi Temple Visitor Portal.
+        </div>
+        <button type="submit" class="btn" id="book-submit">Book Tour</button>
+      </form>
+    </section>
+
+    <!-- Active bookings -->
+    <section class="card">
+      <h2>Your Bookings &nbsp;<span style="font-size:.8rem;font-weight:normal;color:var(--mute)">(demo — cleared on refresh)</span></h2>
+      <div id="bookings-panel"><p class="empty-note">No bookings yet.</p></div>
+    </section>
+
+  </div>
+
+  <!-- ══ Right column: Assistant ══ -->
+  <div>
+    <section class="card assistant-card" aria-label="Heritage guide assistant">
+      <h2>Tour Guide Assistant</h2>
+      <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
+      <div id="agent-app"></div>
+    </section>
+  </div>
+
+</div><!-- .page-wrap -->
+
+<footer>
+  Madurai Heritage Guides &mdash; Madurai, Tamil Nadu &mdash; Demo portal for the
+  <a href="https://cognizant-agenticweb.devpost.com/" target="_blank" rel="noopener">Open Agentic Web Challenge</a>
+</footer>
+
+<script type="module">
+import { GuidesApp, TOUR_PACKAGES } from './js/guides.js';
+
+const $ = s => document.querySelector(s);
+
+// ── Defaults ───────────────────────────────────────────
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+const ISO = d => d.toISOString().slice(0, 10);
+$('#trip-date').value  = ISO(tomorrow);
+$('#book-date').value  = ISO(tomorrow);
+
+// Keep booking date in sync with visit date
+$('#trip-date').addEventListener('change', () => {
+  $('#book-date').value = $('#trip-date').value;
+});
+
+// ── Render package cards ───────────────────────────────
+function renderPackages() {
+  const grid = $('#packages-grid');
+  grid.innerHTML = '';
+  for (const pkg of TOUR_PACKAGES) {
+    const card = document.createElement('div');
+    card.className = 'package-card';
+    card.id = `pkg-${pkg.id}`;
+    card.innerHTML = `
+      <div class="pkg-header">
+        <strong>${pkg.label}</strong>
+        <span class="badge badge-duration">${pkg.duration}</span>
+      </div>
+      <div class="pkg-includes">${pkg.includes}</div>
+      <div class="pkg-pricing">
+        <span>Individual (1–2 pax): <strong>₹${pkg.price_individual}</strong></span>
+        <span>Group (3–10 pax): <strong>₹${pkg.price_group}/person</strong></span>
+      </div>
+      <button class="btn" style="margin-top:4px" data-pkg="${pkg.id}">Select this tour</button>
+    `;
+    grid.append(card);
+  }
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-pkg]');
+    if (!btn) return;
+    selectPackage(btn.dataset.pkg);
+  });
+}
+
+function selectPackage(id) {
+  $('#book-package').value = id;
+  updatePricePreview();
+  document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`pkg-${id}`)?.classList.add('selected');
+  $('#booking-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ── Price preview ──────────────────────────────────────
+function updatePricePreview() {
+  const pkgId     = $('#book-package').value;
+  const groupSize = parseInt($('#book-group').value) || 1;
+  const pkg       = TOUR_PACKAGES.find(p => p.id === pkgId);
+  const sunriseNote = $('#sunrise-note');
+
+  sunriseNote.style.display = pkgId === 'sunrise_alagar' ? '' : 'none';
+
+  if (!pkg) { $('#price-preview').textContent = 'Select a package'; return; }
+  const isGroup = groupSize >= 3;
+  const ppp     = isGroup ? pkg.price_group : pkg.price_individual;
+  const total   = ppp * groupSize;
+  const tier    = isGroup ? 'group rate' : 'individual flat rate';
+  $('#price-preview').textContent = `₹${total} (${tier})`;
+}
+
+$('#book-package').addEventListener('change', updatePricePreview);
+$('#book-group').addEventListener('input',  updatePricePreview);
+
+// ── Booking form submit ────────────────────────────────
+$('#booking-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name    = $('#trip-name').value.trim();
+  const contact = $('#trip-contact').value.trim();
+  if (!name) { alert('Please enter your name in the "Your Visit" section at the top.'); $('#trip-name').focus(); return; }
+  const pkgId     = $('#book-package').value;
+  const groupSize = parseInt($('#book-group').value) || 1;
+  if (!pkgId) { alert('Please select a tour package.'); $('#book-package').focus(); return; }
+
+  const result = GuidesApp.page.bookTour({
+    package_id: pkgId,
+    date:       $('#book-date').value,
+    group_size: groupSize,
+    name,
+    contact
+  });
+  if (!result.ok) { alert(result.reason); return; }
+  renderBookings();
+  printTourConfirmation(result);
+  // Reset form
+  $('#book-package').value = '';
+  $('#book-group').value   = 1;
+  updatePricePreview();
+  document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+});
+
+// ── Render active bookings ─────────────────────────────
+function renderBookings() {
+  const state  = GuidesApp.page.getState();
+  const panel  = $('#bookings-panel');
+  const active = state.active_bookings;
+  if (!active.length) { panel.innerHTML = '<p class="empty-note">No bookings yet.</p>'; return; }
+  panel.innerHTML = active.map(b => {
+    const pkg = TOUR_PACKAGES.find(p => p.id === b.package_id);
+    return `
+      <div class="booking-item">
+        <div class="booking-ref">${b.ref}</div>
+        <div style="font-weight:bold;margin-bottom:2px">${pkg?.label || b.package_id}</div>
+        <div style="font-size:.85rem;color:var(--mute)">${b.date} &nbsp;·&nbsp; ${b.group_size} ${b.group_size===1?'person':'people'} &nbsp;·&nbsp; ${b.name}${b.contact?' · '+b.contact:''}</div>
+        <div style="font-size:.88rem;font-weight:bold;color:var(--primary);margin-top:2px">₹${b.total_fee}</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost small" onclick="window.printTourRef('${b.ref}')">Print / PDF</button>
+          <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="window.cancelBookingPrompt('${b.ref}', '${b.name.replace(/'/g,"\\'")}')">Cancel Booking</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Cancel booking prompt ──────────────────────────────
+window.cancelBookingPrompt = function(ref, name) {
+  const state = GuidesApp.page.getState();
+  const b = state.active_bookings.find(x => x.ref === ref);
+  if (!b) return;
+  const pkg = TOUR_PACKAGES.find(p => p.id === b.package_id);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'assistant-review';
+  dialog.innerHTML = `
+    <h2 style="color:var(--bad)">Cancel this booking?</h2>
+    <p>Booking <strong>${b.ref}</strong> for <strong>${b.name}</strong> on <strong>${b.date}</strong> will be cancelled.</p>
+    <dl>
+      <dt>Tour</dt><dd>${pkg?.label || b.package_id}</dd>
+      <dt>Total</dt><dd>₹${b.total_fee}</dd>
+    </dl>
+    <button id="dlg-confirm" class="btn" style="background:var(--bad);border-color:var(--bad)">Yes, cancel booking</button>
+    <button id="dlg-keep" class="btn ghost assistant-decline">Keep booking</button>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.querySelector('#dlg-keep').onclick = () => { dialog.close(); dialog.remove(); };
+  dialog.querySelector('#dlg-confirm').onclick = () => {
+    dialog.close(); dialog.remove();
+    const result = GuidesApp.page.cancelTour({ reference: ref, name });
+    if (!result.ok) { alert(result.reason); return; }
+    renderBookings();
+    printCancellation(b, pkg);
+  };
+};
+
+// ── Print booking confirmation ─────────────────────────
+window.printTourRef = function(ref) {
+  const state = GuidesApp.page.getState();
+  const b = state.active_bookings.find(x => x.ref === ref);
+  if (b) printTourConfirmation({ ...b, reference: b.ref, package: TOUR_PACKAGES.find(p=>p.id===b.package_id)?.label || b.package_id, total_fee: `₹${b.total_fee}` });
+};
+
+function printTourConfirmation(r) {
+  const pkg = TOUR_PACKAGES.find(p => p.id === r.package_id) || {};
+  const ref = r.reference || r.ref;
+  const w = window.open('','_blank','width=720,height=740');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Tour Confirmation ${ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:40px auto;padding:20px;color:#1a0a00}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.4rem;font-weight:bold;color:#5b4000}
+.tsub{color:#6b4c2a;font-size:.9rem;margin-top:4px}
+.ref-box{background:#fdf6e3;border:2px solid #c8960c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.ref-label{font-size:.82rem;color:#6b4c2a;text-transform:uppercase;letter-spacing:.06em}
+.ref-num{font-size:1.6rem;font-weight:bold;color:#5b4000;letter-spacing:.05em}
+.meta{font-size:.9rem;color:#6b4c2a;margin-bottom:16px}
+.detail-box{background:#fdf6e3;border:1px solid #e8d8b0;border-radius:8px;padding:14px 20px;margin-bottom:16px}
+.detail-box dt{font-size:.82rem;color:#6b4c2a;margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+.detail-box dd{margin:0;font-size:.95rem;font-weight:bold;color:#1a0a00}
+.total{text-align:right;font-size:1.1rem;font-weight:bold;color:#5b4000;padding:10px 0;border-top:2px solid #c8960c;margin-top:10px}
+.foot{color:#6b4c2a;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #e8d8b0}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#5b4000;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div class="tname">Madurai Heritage Guides</div>
+  <div class="tsub">Tour Booking Confirmation</div>
+</div>
+<div class="ref-box">
+  <div class="ref-label">Booking Reference</div>
+  <div class="ref-num">${ref}</div>
+</div>
+<div class="meta">Lead name: <strong>${r.name}</strong>${r.contact?' &nbsp;·&nbsp; Contact: '+r.contact:''}</div>
+<dl class="detail-box">
+  <dt>Tour</dt><dd>${r.package || pkg.label || r.package_id}</dd>
+  <dt>Duration</dt><dd>${r.duration || pkg.duration || ''}</dd>
+  <dt>Includes</dt><dd>${r.includes || pkg.includes || ''}</dd>
+  <dt>Date</dt><dd>${r.date}</dd>
+  <dt>Group size</dt><dd>${r.group_size} ${r.group_size===1?'person':'people'}</dd>
+  <dt>Pricing tier</dt><dd>${r.pricing_tier || (r.group_size>=3?'Group rate':'Individual flat rate')}</dd>
+  <dt>Per person</dt><dd>${r.price_per_person || ''}</dd>
+</dl>
+<div class="total">Total: ${r.total_fee}</div>
+<p class="foot">Demo portal — this is a simulated booking. Nothing is charged or reserved for real.<br>Madurai Heritage Guides · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+}
+
+function printCancellation(b, pkg) {
+  const cancelDate = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const w = window.open('','_blank','width=720,height=600');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Cancellation ${b.ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:40px auto;padding:20px;color:#1a0a00}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.4rem;font-weight:bold;color:#5b4000}
+.tsub{color:#6b4c2a;font-size:.9rem;margin-top:4px}
+.cancel-box{background:#fef2f2;border:2px solid #b91c1c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.cancel-label{font-size:.82rem;color:#b91c1c;text-transform:uppercase;letter-spacing:.06em}
+.cancel-ref{font-size:1.6rem;font-weight:bold;color:#b91c1c;letter-spacing:.05em}
+.cancel-date{font-size:.88rem;color:#6b4c2a;margin-top:4px}
+.meta{font-size:.9rem;color:#6b4c2a;margin-bottom:16px}
+dl{background:#fdf6e3;border:1px solid #e8d8b0;border-radius:8px;padding:14px 20px;margin-bottom:16px}
+dt{font-size:.82rem;color:#6b4c2a;margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+dd{margin:0;font-size:.95rem}
+.foot{color:#6b4c2a;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #e8d8b0}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#5b4000;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div class="tname">Madurai Heritage Guides</div>
+  <div class="tsub">Tour Booking Cancellation</div>
+</div>
+<div class="cancel-box">
+  <div class="cancel-label">Cancelled — Booking Reference</div>
+  <div class="cancel-ref">${b.ref}</div>
+  <div class="cancel-date">Cancellation processed: ${cancelDate}</div>
+</div>
+<div class="meta">Name: <strong>${b.name}</strong>${b.contact?' &nbsp;·&nbsp; '+b.contact:''}</div>
+<dl>
+  <dt>Tour</dt><dd>${pkg?.label || b.package_id}</dd>
+  <dt>Date</dt><dd>${b.date}</dd>
+  <dt>Group size</dt><dd>${b.group_size} ${b.group_size===1?'person':'people'}</dd>
+  <dt>Amount</dt><dd>₹${b.total_fee}</dd>
+</dl>
+<p class="foot">Demo portal — this is a simulated cancellation. Nothing is refunded for real.<br>Madurai Heritage Guides · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+}
+
+// ── Init ───────────────────────────────────────────────
+renderPackages();
+renderBookings();
+updatePricePreview();
+</script>
+
+<script type="module" src="site.js"></script>
+</body>
+</html>

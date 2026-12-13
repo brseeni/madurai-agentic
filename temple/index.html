@@ -211,12 +211,13 @@
 </footer>
 
 <script type="module">
-// Clear all LLM/BYOK settings on every page load — assistant starts unconfigured each session.
-localStorage.removeItem('nsweb-byok-profiles-v1');
-sessionStorage.removeItem('nsweb-byok-tab-key');
-sessionStorage.removeItem('nsweb-byok-key');
-sessionStorage.removeItem('nsweb-byok-router');
-sessionStorage.removeItem('nsweb-byok-model');
+// BYOK settings are preserved across reloads for local testing.
+// Uncomment the lines below to reset them on every load (for production).
+// localStorage.removeItem('nsweb-byok-profiles-v1');
+// sessionStorage.removeItem('nsweb-byok-tab-key');
+// sessionStorage.removeItem('nsweb-byok-key');
+// sessionStorage.removeItem('nsweb-byok-router');
+// sessionStorage.removeItem('nsweb-byok-model');
 
 import { TempleApp, DARSHAN_SLOTS, DARSHAN_TYPES, OFFERINGS_CATALOG, PRASADAM_CATALOG } from './js/temple.js';
 
