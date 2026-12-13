@@ -1,0 +1,75 @@
+{
+  "brand": "Sri Meenakshi Transport",
+  "networks": [
+    {
+      "name": "meenakshi_transport",
+      "front_man": "meenakshi_transport_assistant",
+      "hocon": "./meenakshi_transport.network.json",
+      "description": "Book airport, railway station and bus stand transfers, and local sightseeing vehicles for pilgrim travel around Madurai.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What vehicles are available for an airport transfer?",
+        "Book a sedan from Madurai Airport on December 19th at 3pm.",
+        "How much is a return cab from the railway station?",
+        "Book the SUV for a full-day sightseeing tour on December 21st.",
+        "What is the fare for a one-way auto-rickshaw to the bus stand?",
+        "Cancel my transfer booking SMT-ABCDE."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://brseeni.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only responds to requests from partner sites in allowed_peers."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "meenakshi_transport",
+    "front_man": "meenakshi_transport_assistant",
+    "available": false,
+    "reason": "Static bundle; MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1a3a6e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "meenakshi_transport",
+        "front_man": "meenakshi_transport_assistant",
+        "aliases": ["meenakshi_transport", "meenakshi_transport_assistant", "sri_meenakshi_transport"],
+        "url": "meenakshi_transport"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_transport_state",
+      "quote_transfer",
+      "book_transfer",
+      "cancel_transfer"
+    ]
+  }
+}

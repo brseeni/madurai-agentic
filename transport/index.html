@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sri Meenakshi Transport</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Sri Meenakshi Transport</h1>
+  <p class="subtitle">Airport · Railway · Bus Stand transfers &amp; local sightseeing &mdash; Madurai</p>
+</header>
+<div class="gold-bar"></div>
+
+<!-- Hero banner -->
+<div class="site-hero" id="site-hero">
+  <img
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Madurai_Meenakshi_Amman_Temple.jpg/1200px-Madurai_Meenakshi_Amman_Temple.jpg"
+    alt="Madurai, Tamil Nadu"
+    class="hero-img"
+    onerror="this.style.display='none'; document.getElementById('hero-fallback').style.display='flex'">
+  <div id="hero-fallback" class="hero-css-fallback" style="display:none">
+    <div class="hero-icon">🚗</div>
+    <div class="hero-text">
+      <h2>Sri Meenakshi Transport</h2>
+      <p>Comfortable, reliable rides from temple to anywhere in Madurai</p>
+    </div>
+  </div>
+  <div class="hero-caption">
+    Comfortable rides from the temple to airport, railway station, bus stand and beyond
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- ══ Left column ══ -->
+  <div>
+
+    <!-- Booking details -->
+    <section class="card">
+      <h2>Your Transfer</h2>
+      <div class="form-row">
+        <div>
+          <label for="trip-date">Travel date</label>
+          <input type="date" id="trip-date">
+        </div>
+        <div>
+          <label for="trip-time">Pickup time</label>
+          <input type="time" id="trip-time" value="10:00">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="trip-name">Your name</label>
+          <input type="text" id="trip-name" placeholder="Full name">
+        </div>
+        <div>
+          <label for="trip-contact">Contact (phone / email)</label>
+          <input type="text" id="trip-contact" placeholder="Optional">
+        </div>
+      </div>
+    </section>
+
+    <!-- Transfer options -->
+    <section class="card">
+      <h2>Transfer Options</h2>
+
+      <div class="tab-row" id="type-tabs" role="tablist">
+        <button class="tab active" data-type="airport"     role="tab" aria-selected="true" >Airport</button>
+        <button class="tab"        data-type="railway"     role="tab" aria-selected="false">Railway Station</button>
+        <button class="tab"        data-type="bus"         role="tab" aria-selected="false">Bus Stand</button>
+        <button class="tab"        data-type="sightseeing" role="tab" aria-selected="false">Sightseeing</button>
+      </div>
+
+      <!-- Location info -->
+      <div class="info-box" id="location-info"></div>
+
+      <!-- Vehicle cards -->
+      <div class="vehicles-grid" id="vehicles-grid"></div>
+    </section>
+
+    <!-- Booking form -->
+    <section class="card" id="booking-section">
+      <h2>Book a Transfer</h2>
+      <form id="booking-form" autocomplete="off">
+        <div class="form-row">
+          <div>
+            <label for="book-type">Transfer type</label>
+            <select id="book-type">
+              <option value="airport">Airport Transfer</option>
+              <option value="railway">Railway Station Transfer</option>
+              <option value="bus">Bus Stand Transfer</option>
+              <option value="sightseeing">Local Sightseeing</option>
+            </select>
+          </div>
+          <div>
+            <label for="book-vehicle">Vehicle</label>
+            <select id="book-vehicle">
+              <option value="">— Select vehicle —</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="book-trip">Trip type</label>
+            <select id="book-trip">
+              <option value="one_way">One-way</option>
+              <option value="return">Return</option>
+            </select>
+          </div>
+          <div>
+            <label>Fare</label>
+            <div class="fare-display" id="fare-display">Select vehicle &amp; trip type</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="full-width">
+            <label for="book-pickup">Pickup point</label>
+            <input type="text" id="book-pickup" placeholder="e.g. Madurai Airport arrivals gate, Temple east gopuram, Hotel name">
+          </div>
+        </div>
+        <button type="submit" class="btn" id="book-submit">Book Transfer</button>
+      </form>
+    </section>
+
+    <!-- Active bookings -->
+    <section class="card">
+      <h2>Your Bookings &nbsp;<span style="font-size:.8rem;font-weight:normal;color:var(--mute)">(demo — cleared on refresh)</span></h2>
+      <div id="bookings-panel"><p class="empty-note">No bookings yet.</p></div>
+    </section>
+
+  </div>
+
+  <!-- ══ Right column: Assistant ══ -->
+  <div>
+    <section class="card assistant-card" aria-label="Transport assistant">
+      <h2>Transport Assistant</h2>
+      <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
+      <div id="agent-app"></div>
+    </section>
+  </div>
+
+</div><!-- .page-wrap -->
+
+<footer>
+  Sri Meenakshi Transport &mdash; Madurai, Tamil Nadu &mdash; Demo portal for the
+  <a href="https://cognizant-agenticweb.devpost.com/" target="_blank" rel="noopener">Open Agentic Web Challenge</a>
+</footer>
+
+<script type="module">
+import {
+  TransportApp,
+  AIRPORT_VEHICLES, RAILWAY_VEHICLES, BUS_VEHICLES, SIGHTSEEING_VEHICLES,
+  TRANSFER_TYPES
+} from './js/transport.js';
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// ── Defaults ───────────────────────────────────────────
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+$('#trip-date').value = tomorrow.toISOString().slice(0, 10);
+
+let activeType = 'airport';
+
+// ── Tab switching ──────────────────────────────────────
+$('#type-tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  activeType = btn.dataset.type;
+  $$('#type-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t === btn);
+    t.setAttribute('aria-selected', t === btn ? 'true' : 'false');
+  });
+  renderVehicles();
+  syncFormType();
+});
+
+// ── Location info ──────────────────────────────────────
+function renderLocationInfo() {
+  const t = TRANSFER_TYPES[activeType];
+  const info = $('#location-info');
+  if (activeType === 'sightseeing') {
+    info.innerHTML = '<strong>Local Sightseeing:</strong> Half day (4 hrs, up to 50 km) or Full day (8 hrs, up to 100 km). Starting from temple or hotel. Outstation (Rameshwaram 170 km, Kodaikanal 120 km) on request.';
+  } else {
+    info.innerHTML = `<strong>${t.label}:</strong> ${t.location} &mdash; ${t.distance}.`;
+  }
+}
+
+// ── Vehicle cards ──────────────────────────────────────
+function getVehicles() {
+  return { airport: AIRPORT_VEHICLES, railway: RAILWAY_VEHICLES, bus: BUS_VEHICLES, sightseeing: SIGHTSEEING_VEHICLES }[activeType];
+}
+
+function renderVehicles() {
+  renderLocationInfo();
+  const grid = $('#vehicles-grid');
+  grid.innerHTML = '';
+  for (const v of getVehicles()) {
+    const card = document.createElement('div');
+    card.className = 'vehicle-card';
+    card.id = `vc-${activeType}-${v.id}`;
+
+    let faresHtml;
+    if (activeType === 'sightseeing') {
+      faresHtml = `
+        <span>Half day: <strong>₹${v.half_day}</strong></span>
+        <span>Full day: <strong>₹${v.full_day}</strong></span>`;
+    } else {
+      faresHtml = `
+        <span>One-way: <strong>₹${v.one_way}</strong></span>
+        ${v.return_fare != null ? `<span>Return: <strong>₹${v.return_fare}</strong></span>` : '<span style="color:var(--mute)">One-way only</span>'}`;
+    }
+
+    card.innerHTML = `
+      <div class="vc-info">
+        <div class="vc-label">${v.label}</div>
+        ${v.capacity ? `<div class="vc-capacity">${v.capacity}</div>` : ''}
+        <div class="vc-fares">${faresHtml}</div>
+      </div>
+      <div class="vc-actions">
+        <button class="btn small" data-vid="${v.id}">Select</button>
+      </div>
+    `;
+    grid.append(card);
+  }
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-vid]');
+    if (!btn) return;
+    selectVehicle(activeType, btn.dataset.vid);
+  });
+}
+
+function selectVehicle(type, vehicleId) {
+  $$('.vehicle-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`vc-${type}-${vehicleId}`)?.classList.add('selected');
+  $('#book-type').value    = type;
+  $('#book-vehicle').value = vehicleId;
+  syncVehicleOptions(type);
+  $('#book-vehicle').value = vehicleId;
+  updateFareDisplay();
+  $('#booking-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ── Form vehicle options sync ──────────────────────────
+function syncVehicleOptions(type) {
+  const sel = $('#book-vehicle');
+  const vehicles = { airport: AIRPORT_VEHICLES, railway: RAILWAY_VEHICLES, bus: BUS_VEHICLES, sightseeing: SIGHTSEEING_VEHICLES }[type] || [];
+  sel.innerHTML = '<option value="">— Select vehicle —</option>' +
+    vehicles.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+}
+
+function syncTripOptions(type) {
+  const sel = $('#book-trip');
+  if (type === 'sightseeing') {
+    sel.innerHTML = '<option value="half_day">Half day (4 hrs)</option><option value="full_day">Full day (8 hrs)</option>';
+  } else if (type === 'bus') {
+    sel.innerHTML = '<option value="one_way">One-way</option>';
+  } else {
+    sel.innerHTML = '<option value="one_way">One-way</option><option value="return">Return</option>';
+  }
+}
+
+function syncFormType() {
+  const type = activeType;
+  $('#book-type').value = type;
+  syncVehicleOptions(type);
+  syncTripOptions(type);
+  updateFareDisplay();
+}
+
+$('#book-type').addEventListener('change', () => {
+  const type = $('#book-type').value;
+  activeType = type;
+  $$('#type-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.type === type);
+    t.setAttribute('aria-selected', t.dataset.type === type ? 'true' : 'false');
+  });
+  renderVehicles();
+  syncVehicleOptions(type);
+  syncTripOptions(type);
+  updateFareDisplay();
+});
+
+$('#book-vehicle').addEventListener('change', updateFareDisplay);
+$('#book-trip').addEventListener('change',   updateFareDisplay);
+
+function updateFareDisplay() {
+  const type      = $('#book-type').value;
+  const vehicleId = $('#book-vehicle').value;
+  const tripType  = $('#book-trip').value;
+  const disp      = $('#fare-display');
+  if (!vehicleId) { disp.textContent = 'Select vehicle & trip type'; return; }
+  const r = TransportApp.page.quoteTransfer({ transfer_type: type, vehicle_id: vehicleId, trip_type: tripType });
+  disp.textContent = r.ok ? r.price : r.reason;
+}
+
+// ── Booking form submit ────────────────────────────────
+$('#booking-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name    = $('#trip-name').value.trim();
+  const contact = $('#trip-contact').value.trim();
+  if (!name) { alert('Please enter your name in "Your Transfer" at the top.'); $('#trip-name').focus(); return; }
+  const vehicleId = $('#book-vehicle').value;
+  if (!vehicleId) { alert('Please select a vehicle.'); $('#book-vehicle').focus(); return; }
+
+  const result = TransportApp.page.bookTransfer({
+    transfer_type: $('#book-type').value,
+    vehicle_id:    vehicleId,
+    trip_type:     $('#book-trip').value,
+    date:          $('#trip-date').value,
+    time:          $('#trip-time').value,
+    pickup_point:  $('#book-pickup').value.trim(),
+    name,
+    contact
+  });
+
+  if (!result.ok) { alert(result.reason); return; }
+  renderBookings();
+  printTransferConfirmation(result);
+
+  // Reset form
+  $('#book-vehicle').value = '';
+  $('#book-pickup').value  = '';
+  $$('.vehicle-card').forEach(c => c.classList.remove('selected'));
+  updateFareDisplay();
+});
+
+// ── Render bookings ────────────────────────────────────
+function renderBookings() {
+  const state  = TransportApp.page.getState();
+  const panel  = $('#bookings-panel');
+  const active = state.active_bookings;
+  if (!active.length) { panel.innerHTML = '<p class="empty-note">No bookings yet.</p>'; return; }
+  panel.innerHTML = active.map(b => `
+    <div class="booking-item">
+      <div class="booking-ref">${b.ref}</div>
+      <div style="font-weight:bold;margin-bottom:2px">${b.typeLabel} — ${b.vehicle}</div>
+      <div style="font-size:.85rem;color:var(--mute)">${b.trip_type.replace('_', ' ')} &nbsp;·&nbsp; ${b.date}${b.time ? ' at '+b.time : ''} &nbsp;·&nbsp; ${b.name}${b.contact?' · '+b.contact:''}</div>
+      ${b.pickup_point ? `<div style="font-size:.85rem;color:var(--mute)">Pickup: ${b.pickup_point}</div>` : ''}
+      <div style="font-size:.88rem;font-weight:bold;color:var(--primary);margin-top:2px">₹${b.price.toLocaleString('en-IN')}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost small" onclick="window.printTransferRef('${b.ref}')">Print / PDF</button>
+        <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="window.cancelTransferPrompt('${b.ref}', '${b.name.replace(/'/g,"\\'")}')">Cancel</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Cancel prompt ──────────────────────────────────────
+window.cancelTransferPrompt = function(ref, name) {
+  const state = TransportApp.page.getState();
+  const b = state.active_bookings.find(x => x.ref === ref);
+  if (!b) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'assistant-review';
+  dialog.innerHTML = `
+    <h2 style="color:var(--bad)">Cancel this booking?</h2>
+    <p>Booking <strong>${b.ref}</strong> for <strong>${b.name}</strong> will be cancelled.</p>
+    <dl>
+      <dt>Transfer</dt><dd>${b.typeLabel}</dd>
+      <dt>Vehicle</dt><dd>${b.vehicle}</dd>
+      <dt>Date</dt><dd>${b.date}${b.time ? ' at '+b.time : ''}</dd>
+      <dt>Fare</dt><dd>₹${b.price.toLocaleString('en-IN')}</dd>
+    </dl>
+    <button id="dlg-confirm" class="btn" style="background:var(--bad);border-color:var(--bad)">Yes, cancel</button>
+    <button id="dlg-keep" class="btn ghost assistant-decline">Keep booking</button>`;
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.querySelector('#dlg-keep').onclick = () => { dialog.close(); dialog.remove(); };
+  dialog.querySelector('#dlg-confirm').onclick = () => {
+    dialog.close(); dialog.remove();
+    const result = TransportApp.page.cancelTransfer({ reference: ref, name });
+    if (!result.ok) { alert(result.reason); return; }
+    renderBookings();
+    printCancellationDoc(b);
+  };
+};
+
+// ── Print confirmation ─────────────────────────────────
+window.printTransferRef = function(ref) {
+  const b = TransportApp.page.getState().active_bookings.find(x => x.ref === ref);
+  if (b) printTransferConfirmation({ ...b, reference: b.ref, transfer: b.typeLabel, price: `₹${b.price}`, trip_type: b.trip_type });
+};
+
+function printTransferConfirmation(r) {
+  const ref = r.reference || r.ref;
+  const w = window.open('','_blank','width=720,height=680');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Transfer ${ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:40px auto;padding:20px;color:#0d1a2e}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.4rem;font-weight:bold;color:#1a3a6e}
+.tsub{color:#3a5080;font-size:.9rem;margin-top:4px}
+.ref-box{background:#e8eef8;border:2px solid #c8960c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.ref-label{font-size:.82rem;color:#3a5080;text-transform:uppercase;letter-spacing:.06em}
+.ref-num{font-size:1.6rem;font-weight:bold;color:#1a3a6e;letter-spacing:.05em}
+dl{background:#e8eef8;border:1px solid #c8d4e8;border-radius:8px;padding:14px 20px;margin-bottom:16px}
+dt{font-size:.82rem;color:#3a5080;margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+dd{margin:0;font-size:.95rem;font-weight:bold}
+.tot{text-align:right;font-size:1.1rem;font-weight:bold;color:#1a3a6e;padding:10px 0;border-top:2px solid #c8960c;margin-top:10px}
+.foot{color:#3a5080;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #c8d4e8}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#1a3a6e;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div class="tname">Sri Meenakshi Transport</div>
+  <div class="tsub">Transfer Booking Confirmation</div>
+</div>
+<div class="ref-box">
+  <div class="ref-label">Booking Reference</div>
+  <div class="ref-num">${ref}</div>
+</div>
+<dl>
+  <dt>Transfer</dt><dd>${r.transfer || r.typeLabel}</dd>
+  <dt>Vehicle</dt><dd>${r.vehicle}${r.capacity ? ' ('+r.capacity+')' : ''}</dd>
+  <dt>Trip type</dt><dd>${(r.trip_type||'').replace('_',' ')}</dd>
+  <dt>Date</dt><dd>${r.date}${r.time ? ' at '+r.time : ''}</dd>
+  <dt>Pickup point</dt><dd>${r.pickup_point || '—'}</dd>
+  <dt>Passenger name</dt><dd>${r.name}</dd>
+</dl>
+<div class="tot">Fare: ${r.price}</div>
+<p class="foot">Demo portal — this is a simulated booking. Nothing is charged or reserved for real.<br>Sri Meenakshi Transport · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+}
+
+function printCancellationDoc(b) {
+  const cancelDate = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const w = window.open('','_blank','width=720,height=580');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Cancellation ${b.ref}</title>
+<style>
+body{font-family:Georgia,'Times New Roman',serif;max-width:600px;margin:40px auto;padding:20px;color:#0d1a2e}
+.top{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #c8960c}
+.tname{font-size:1.4rem;font-weight:bold;color:#1a3a6e}
+.cancel-box{background:#fef2f2;border:2px solid #b91c1c;border-radius:8px;padding:12px 20px;margin:16px 0;text-align:center}
+.cancel-label{font-size:.82rem;color:#b91c1c;text-transform:uppercase;letter-spacing:.06em}
+.cancel-ref{font-size:1.6rem;font-weight:bold;color:#b91c1c}
+.cancel-date{font-size:.88rem;color:#3a5080;margin-top:4px}
+dl{background:#e8eef8;border:1px solid #c8d4e8;border-radius:8px;padding:14px 20px;margin-bottom:16px}
+dt{font-size:.82rem;color:#3a5080;margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+dd{margin:0;font-size:.95rem}
+.foot{color:#3a5080;font-size:.8rem;text-align:center;margin-top:20px;padding-top:12px;border-top:1px solid #c8d4e8}
+.prtbtn{display:block;margin:20px auto 0;padding:10px 32px;background:#1a3a6e;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.95rem;font-family:inherit}
+@media print{.prtbtn{display:none}}
+</style></head><body>
+<div class="top">
+  <div class="tname">Sri Meenakshi Transport</div>
+</div>
+<div class="cancel-box">
+  <div class="cancel-label">Cancelled — Booking Reference</div>
+  <div class="cancel-ref">${b.ref}</div>
+  <div class="cancel-date">Cancellation processed: ${cancelDate}</div>
+</div>
+<dl>
+  <dt>Transfer</dt><dd>${b.typeLabel}</dd>
+  <dt>Vehicle</dt><dd>${b.vehicle}</dd>
+  <dt>Date</dt><dd>${b.date}${b.time ? ' at '+b.time : ''}</dd>
+  <dt>Fare</dt><dd>₹${b.price.toLocaleString('en-IN')}</dd>
+  <dt>Passenger</dt><dd>${b.name}</dd>
+</dl>
+<p class="foot">Demo portal — this is a simulated cancellation. Nothing is refunded for real.<br>Sri Meenakshi Transport · Madurai, Tamil Nadu</p>
+<button class="prtbtn" onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+  w.document.close();
+}
+
+// ── Init ───────────────────────────────────────────────
+syncVehicleOptions('airport');
+syncTripOptions('airport');
+renderVehicles();
+renderBookings();
+updateFareDisplay();
+</script>
+
+<script type="module" src="site.js"></script>
+</body>
+</html>
