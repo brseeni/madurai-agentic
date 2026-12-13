@@ -45,7 +45,7 @@ export function registerActions(actions) {
     inputSchema: {
       type: 'object',
       properties: {
-        reference: { type: 'string', description: 'Booking reference starting with SMT-.' },
+        reference: { type: 'string', description: 'Booking reference starting with DAR-.' },
         name:      { type: 'string', description: 'Name used when booking.' }
       },
       required: ['reference', 'name'],

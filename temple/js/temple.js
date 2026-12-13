@@ -108,7 +108,7 @@ const TemplePage = {
     if (visitors > avail) return { ok: false, reason: `Only ${avail} spots left in ${slot.label} on ${date}.` };
     const type  = DARSHAN_TYPES[darshan_type];
     const total = type.fee * visitors;
-    const ref   = genRef('SMT');
+    const ref   = genRef('DAR');
     S.darshan.push({ ref, darshan_type, slot_id, date, visitors, name, contact: contact || '', cancelled: false });
     return { ok: true, reference: ref, darshan_type: type.label, slot: `${slot.label} (${slot.start} – ${slot.end})`, date, visitors, total_fee: total > 0 ? `₹${total}` : 'Free', id_proof_required: type.id_proof };
   },
