@@ -64,7 +64,7 @@
   "actions": {
     "version": 1,
     "module": "./site-actions.js",
-    "bridge": "./bridge/action-bridge.html",
+    "bridge": "./action-bridge.html",
     "agentTools": [
       "get_temple_state",
       "book_darshan",
