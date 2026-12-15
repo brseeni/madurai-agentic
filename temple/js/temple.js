@@ -149,6 +149,8 @@ const TemplePage = {
   bookArchana({ names_nakshatras, date, name }) {
     if (!Array.isArray(names_nakshatras) || names_nakshatras.length === 0)
       return { ok: false, reason: 'At least one name is required for archana.' };
+    const hasDarshan = S.darshan.some(b => b.date === date && !b.cancelled);
+    if (!hasDarshan) return { ok: false, reason: `Archana requires an active darshan booking for ${date}. Please book darshan first, then archana.` };
     const ref = genRef('ARC');
     S.archana.push({ ref, names_nakshatras, date, name, cancelled: false });
     // Auto-add one combo kit per booking.

@@ -164,7 +164,7 @@ export class AssistantMount {
       return { 'Date': args.date, 'Pilgrims': String(args.pilgrims), 'Time': '5:00 am – 6:00 am', 'Fee': `₹${500 * args.pilgrims}`, 'Name': args.name };
     }
     if (action === 'book_archana') {
-      return { 'Names': args.names_nakshatras.map(n => n.name).join(', '), 'Slot': `Slot ${args.slot_id}`, 'Date': args.date, 'Archana fee': `₹${30 * args.names_nakshatras.length}`, 'Combo kit': '₹180 (auto-added)', 'Name': args.name };
+      return { 'Names': args.names_nakshatras.map(n => n.name).join(', '), 'Date': args.date, 'Archana fee': `₹${30 * args.names_nakshatras.length}`, 'Combo kit': '₹180 (auto-added)', 'Name': args.name };
     }
     if (action === 'book_homam') {
       return { 'Date': args.date, 'Time': '6:00 am – 8:00 am', 'Participants': String(args.participant_count), 'Purpose': args.purpose || 'general', 'Fee': '₹2,500', 'Name': args.name };
