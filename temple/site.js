@@ -221,6 +221,7 @@ export class AssistantMount {
     if (document.activeElement === document.body || document.activeElement === null)
       document.querySelector('#ns-input')?.focus();
   }
+
 }
 
 if (typeof window !== 'undefined') await AssistantMount.start();

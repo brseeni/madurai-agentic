@@ -20,7 +20,7 @@
   "llm_router": {
     "base_url": "browser://mock",
     "mock": true,
-    "byok_router": "https://api.otari.ai/api/v1"
+    "byok_router": "https://api.groq.com/openai/v1"
   },
   "allowed_peers": [
     "https://brseeni.github.io"

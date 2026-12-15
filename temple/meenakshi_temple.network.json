@@ -43,100 +43,10 @@
       },
       "instructions": "\nYou are the assistant on the {site_name}. You help pilgrims book darshan slots, Abhishekam Darshan, archana and Homam, order pre-darshan offerings and post-darshan prasadam, and connect them to guides, accommodation and transport through partner sites.\n{grounding_rules}\n\nTEMPLE SCHEDULE (fixed — do not invent alternatives):\nDarshan slots: Slot 1 6:00–8:00 am | Slot 2 8:00–10:00 am | Slot 3 10:00 am–12:00 pm | Slot 4 4:00–6:00 pm | Slot 5 6:00–8:00 pm.\nAbhishekam Darshan: 5:00–6:00 am only. Max 20 pilgrims/day. ₹500/person. Full prasadam kit free.\nHomam: 6:00–8:00 am only (pre-opening). Max 2 Homams/day, 6 participants each. ₹2,500.\nDarshan fees: Free darshan ₹0 | Special ₹100 | VIP ₹250 | Abhishekam ₹500. Children under 12 free with parent.\nArchana: ₹30/name. Archana combo kit (coconut + banana + garland + vetrilai & pakku) ₹180 auto-added.\nAirport is 12 km from temple. Madurai Junction railway station is 2 km. Madurai Airport flights depart from 6 am onwards.\n\nHow to work:\n- Always call website_get_temple_state with the visitor's intended date before answering any question about availability or booking.\n- When a pilgrim books archana, the combo kit is added automatically — confirm this in your reply.\n- When a pilgrim books Homam, the allocated time is 6:00–8:00 am. After confirming, suggest they also book a regular darshan slot for later that morning (Slot 2 at 8:00 am or Slot 3 at 10:00 am).\n- If a visitor has a 5 pm flight, the airport transfer must depart by 3:30 pm at the latest (12 km away). Warn them and suggest booking meenakshi_transport.\n- For guided tours or heritage walks, ask madurai_heritage_guides. Include the pilgrim's darshan slot end time so the guide books a tour that starts after the pilgrim leaves the temple.\n- For accommodation near the temple, ask meenakshi_residency. It can search rooms, quote a stay and place a booking.\n- For airport, railway station or bus stand transfers, ask meenakshi_transport. It can quote and book a transfer.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
-        "website_get_temple_state",
-        "website_book_darshan",
-        "website_cancel_darshan",
-        "website_book_abhishekam_darshan",
-        "website_cancel_abhishekam_darshan",
-        "website_book_archana",
-        "website_cancel_archana",
-        "website_book_homam",
-        "website_cancel_homam",
-        "website_order_offerings",
-        "website_order_prasadam",
-        "website_add_darshan_to_cart",
-        "website_add_abhishekam_to_cart",
-        "website_add_archana_to_cart",
-        "website_add_homam_to_cart",
-        "website_remove_from_cart",
-        "website_confirm_cart",
-        "website_cancel_pilgrimage",
         "https://brseeni.github.io/madurai-agentic/guides/meenakshi_heritage_guides",
         "https://brseeni.github.io/madurai-agentic/residency/meenakshi_residency",
         "https://brseeni.github.io/madurai-agentic/transport/meenakshi_transport"
       ]
-    },
-    {
-      "name": "website_get_temple_state",
-      "toolbox": "website_get_temple_state"
-    },
-    {
-      "name": "website_book_darshan",
-      "toolbox": "website_book_darshan"
-    },
-    {
-      "name": "website_cancel_darshan",
-      "toolbox": "website_cancel_darshan"
-    },
-    {
-      "name": "website_book_abhishekam_darshan",
-      "toolbox": "website_book_abhishekam_darshan"
-    },
-    {
-      "name": "website_cancel_abhishekam_darshan",
-      "toolbox": "website_cancel_abhishekam_darshan"
-    },
-    {
-      "name": "website_book_archana",
-      "toolbox": "website_book_archana"
-    },
-    {
-      "name": "website_cancel_archana",
-      "toolbox": "website_cancel_archana"
-    },
-    {
-      "name": "website_book_homam",
-      "toolbox": "website_book_homam"
-    },
-    {
-      "name": "website_cancel_homam",
-      "toolbox": "website_cancel_homam"
-    },
-    {
-      "name": "website_order_offerings",
-      "toolbox": "website_order_offerings"
-    },
-    {
-      "name": "website_order_prasadam",
-      "toolbox": "website_order_prasadam"
-    },
-    {
-      "name": "website_add_darshan_to_cart",
-      "toolbox": "website_add_darshan_to_cart"
-    },
-    {
-      "name": "website_add_abhishekam_to_cart",
-      "toolbox": "website_add_abhishekam_to_cart"
-    },
-    {
-      "name": "website_add_archana_to_cart",
-      "toolbox": "website_add_archana_to_cart"
-    },
-    {
-      "name": "website_add_homam_to_cart",
-      "toolbox": "website_add_homam_to_cart"
-    },
-    {
-      "name": "website_remove_from_cart",
-      "toolbox": "website_remove_from_cart"
-    },
-    {
-      "name": "website_confirm_cart",
-      "toolbox": "website_confirm_cart"
-    },
-    {
-      "name": "website_cancel_pilgrimage",
-      "toolbox": "website_cancel_pilgrimage"
     }
   ]
 }
