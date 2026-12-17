@@ -186,6 +186,17 @@ const TemplePage = {
   },
 
   orderOfferings(items) {
+    if (items.length > 0 && items.some(i => i.quantity > 0)) {
+      const hasCeremony = S.darshan.some(b => !b.cancelled)
+        || S.abhishekam.some(b => !b.cancelled)
+        || S.homam.some(b => !b.cancelled)
+        || CART.darshan !== null
+        || CART.abhishekam !== null
+        || CART.homam !== null;
+      if (!hasCeremony) {
+        return { ok: false, reason: 'Pre-darshan offerings require an active darshan, Abhishekam Darshan or Homam booking. Please book a darshan slot first, then add offerings.' };
+      }
+    }
     if (items.length === 0) { S.offerings.length = 0; return { ok: true, message: 'Offerings order cleared.' }; }
     for (const item of items) {
       if (!OFFERINGS_CATALOG.find(o => o.id === item.offering_id))
@@ -277,6 +288,11 @@ const TemplePage = {
     if (!name?.trim()) return { ok: false, reason: 'Please provide the lead pilgrim name.' };
     const cart = this.getCart();
     if (cart.item_count === 0) return { ok: false, reason: 'Cart is empty.' };
+    const hasOfferings = S.offerings.some(o => o.quantity > 0);
+    const hasCeremony = CART.darshan || CART.abhishekam || CART.homam;
+    if (hasOfferings && !hasCeremony) {
+      return { ok: false, reason: 'Pre-darshan offerings in your cart require a darshan, Abhishekam Darshan or Homam booking. Please add one to your cart first.' };
+    }
     const ref = genRef('PIL');
     const lineItems = [];
     let total = 0;

@@ -190,6 +190,15 @@
     <section class="card" aria-label="Your bookings">
       <h2>Your Bookings &nbsp;<span style="font-size:.8rem;font-weight:normal;color:var(--mute)">(demo — cleared on refresh)</span></h2>
       <div id="bookings-panel"><p class="empty-note">No bookings yet.</p></div>
+      <div id="pdf-panel" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+        <p style="font-size:.85rem;color:var(--mute);margin:0 0 8px">Partner booking references (from chat) — optional:</p>
+        <div class="form-row" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:10px">
+          <div><label for="pdf-residency-ref" style="font-size:.8rem">Residency ref (SMR-…)</label><input type="text" id="pdf-residency-ref" placeholder="SMR-XXXXX" style="font-size:.85rem"></div>
+          <div><label for="pdf-transport-ref" style="font-size:.8rem">Transport ref (SMT-…)</label><input type="text" id="pdf-transport-ref" placeholder="SMT-XXXXX" style="font-size:.85rem"></div>
+          <div><label for="pdf-guides-ref" style="font-size:.8rem">Guides ref (MHG-…)</label><input type="text" id="pdf-guides-ref" placeholder="MHG-XXXXX" style="font-size:.85rem"></div>
+        </div>
+        <button type="button" class="btn" id="download-pdf-btn" onclick="downloadItinerary()">🖨 Download Itinerary PDF</button>
+      </div>
     </section>
 
   </div>
@@ -252,6 +261,65 @@
 
 </div><!-- .page-wrap -->
 
+<script>
+function downloadItinerary() {
+  const name = document.getElementById('trip-name')?.value || 'Pilgrim';
+  const date = document.getElementById('trip-date')?.value || '';
+  const residencyRef = document.getElementById('pdf-residency-ref')?.value || '';
+  const transportRef = document.getElementById('pdf-transport-ref')?.value || '';
+  const guidesRef    = document.getElementById('pdf-guides-ref')?.value || '';
+
+  // Collect temple bookings from TempleApp
+  let templeRows = '';
+  let grandTotal = 0;
+  try {
+    const state = window.__TempleApp?.page?.getState(date);
+    const pilgrimages = state?.confirmed_pilgrimages || [];
+    for (const p of pilgrimages) {
+      for (const item of (p.line_items || [])) {
+        templeRows += `<tr><td>${item}</td></tr>`;
+      }
+      grandTotal += p.total || 0;
+      templeRows = `<tr><td colspan="1" style="font-weight:600;padding-top:8px">Temple Pilgrimage Booking: ${p.ref}</td></tr>` + templeRows;
+    }
+  } catch(e) {}
+
+  const partnerRows = [
+    residencyRef ? `<tr><td>🏨 Sri Meenakshi Residency — Ref: <strong>${residencyRef}</strong></td></tr>` : '',
+    transportRef ? `<tr><td>🚗 Sri Meenakshi Transport — Ref: <strong>${transportRef}</strong></td></tr>` : '',
+    guidesRef    ? `<tr><td>🧭 Madurai Heritage Guides — Ref: <strong>${guidesRef}</strong></td></tr>` : ''
+  ].join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Madurai Pilgrimage Itinerary — ${name}</title>
+<style>
+  body{font-family:Georgia,serif;max-width:700px;margin:40px auto;color:#2a1800;padding:0 20px}
+  h1{color:#8b1a1a;border-bottom:2px solid #c9a84c;padding-bottom:8px}
+  h2{color:#5a3000;font-size:1rem;margin:20px 0 6px}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
+  td{padding:5px 8px;border-bottom:1px solid #e8e0d0}
+  .header{text-align:center;margin-bottom:28px}
+  .footer{margin-top:30px;font-size:.8rem;color:#888;text-align:center}
+  .note{background:#fdf6e8;border:1px solid #c9a84c;padding:10px;border-radius:6px;font-size:.85rem;margin-top:20px}
+  @media print{body{margin:20px}}
+</style></head><body>
+<div class="header">
+  <h1>🕌 Sri Meenakshi Pilgrimage Itinerary</h1>
+  <div>Pilgrim: <strong>${name}</strong> &nbsp;|&nbsp; Visit date: <strong>${date || 'As booked'}</strong></div>
+  <div style="font-size:.8rem;color:#888;margin-top:4px">Generated: ${new Date().toLocaleString()}</div>
+</div>
+${templeRows ? `<h2>Temple Bookings</h2><table>${templeRows}</table>` : '<p style="color:#888">No confirmed temple bookings in this session.</p>'}
+${partnerRows ? `<h2>Partner Bookings</h2><table>${partnerRows}</table>` : ''}
+<div class="note">📌 This is a demo portal — no real bookings, fees or reservations are made. Keep this reference for your records.<br>
+Temple contact: 044-2534-2235 &nbsp;|&nbsp; Residency: +91-452-4221100 &nbsp;|&nbsp; Transport: +91-452-4222200 &nbsp;|&nbsp; Guides: +91-452-4223300</div>
+<div class="footer">Sri Meenakshi Amman Temple, Madurai, Tamil Nadu &mdash; Hara Hara Mahadev 🙏</div>
+</body></html>`;
+
+  const w = window.open('', '_blank');
+  if (w) { w.document.write(html); w.document.close(); w.print(); }
+}
+</script>
+
 <footer>
   Sri Meenakshi Amman Temple &mdash; Madurai, Tamil Nadu &mdash; Demo portal for the
   <a href="https://cognizant-agenticweb.devpost.com/" target="_blank" rel="noopener">Open Agentic Web Challenge</a>
@@ -267,6 +335,7 @@
 // sessionStorage.removeItem('nsweb-byok-model');
 
 import { TempleApp, DARSHAN_SLOTS, DARSHAN_TYPES, OFFERINGS_CATALOG, PRASADAM_CATALOG } from './js/temple.js';
+window.__TempleApp = TempleApp;
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -632,7 +701,7 @@ function renderBookings() {
   const state = TempleApp.page.getState();
   const panel = $('#bookings-panel');
   const pils  = state.confirmed_pilgrimages||[];
-  if (!pils.length) { panel.innerHTML='<p class="empty-note">No confirmed pilgrimages yet.</p>'; return; }
+  if (!pils.length) { panel.innerHTML='<p class="empty-note">No confirmed pilgrimages yet.</p>'; document.getElementById('pdf-panel').style.display = 'none'; return; }
   panel.innerHTML = pils.map(p=>`
     <div class="booking-item">
       <div class="booking-ref">${p.ref}</div>
@@ -644,6 +713,8 @@ function renderBookings() {
         <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="cancelBooking('${p.ref}')">Cancel Booking</button>
       </div>
     </div>`).join('');
+  document.getElementById('pdf-panel').style.display =
+    TempleApp.page.getState().confirmed_pilgrimages.length > 0 ? 'block' : 'none';
 }
 
 // ── Cancel booking ─────────────────────────────────────

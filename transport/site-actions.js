@@ -34,7 +34,7 @@ export function registerActions(actions) {
   actions.register({
     name: 'book_transfer',
     description: 'Books a transfer or sightseeing vehicle. Airport: hatchback ₹800/₹1,400, sedan ₹1,000/₹1,800, suv ₹1,400/₹2,400 (one-way/return). Railway: auto ₹200/₹360, cab ₹400/₹700. Bus stand: auto ₹160, cab ₹300 (one-way only). Sightseeing: hatchback ₹1,600/₹3,000, sedan ₹2,000/₹3,600, suv ₹2,800/₹5,000 (half/full day).',
-    effect: 'irreversible',
+    effect: 'write',
     inputSchema: {
       type: 'object',
       properties: {
@@ -50,7 +50,7 @@ export function registerActions(actions) {
       required: ['transfer_type', 'vehicle_id', 'trip_type', 'date', 'name'],
       additionalProperties: false
     },
-    execute(args) { return TransportApp.page.bookTransfer(args); }
+    execute(args) { return TransportApp.page.bookTransfer({ ...args, contact: args.contact || '+91-452-4222200' }); }
   });
 
   actions.register({
