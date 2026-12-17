@@ -72,7 +72,7 @@ export const API_KEY_PROVIDERS = [
     name: "Groq",
     keyUrl: "https://console.groq.com/keys",
     router: "https://api.groq.com/openai/v1",
-    model: "openai/gpt-oss-120b",
+    model: "llama-3.3-70b-versatile",
     keyPrefixes: ["gsk_"],
     accessNote: "Free tier",
   },
@@ -235,7 +235,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .ns-msg{max-width:85%;padding:8px 12px;border-radius:var(--ns-radius,12px);white-space:pre-wrap;line-height:1.4}
 .ns-msg.user{align-self:flex-end;background:var(--ns-user-bg,var(--ns-primary,#2563eb));color:var(--ns-user-fg,#fff)}
-.ns-msg.bot{align-self:flex-start;background:var(--ns-msgbg,#f1f3f5)}
+.ns-msg.bot{align-self:flex-start;background:var(--ns-msgbg,#f1f3f5)}.ns-msg[data-time]::after{content:attr(data-time);display:block;font-size:11px;opacity:0.55;margin-top:5px;text-align:right}
 .ns-turn-status{display:flex;align-items:center;gap:8px;max-width:min(85%,680px);min-width:0;white-space:normal;color:var(--ns-muted,#666)}
 .ns-turn-status-spinner{width:12px;height:12px;flex:0 0 12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite}
 .ns-turn-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
@@ -1521,6 +1521,7 @@ function addBubble(msgs, cls, text) {
   const el = document.createElement("div");
   el.className = `ns-msg ${cls}`;
   el.textContent = text;
+  el.dataset.time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   msgs.appendChild(el);
   msgs.scrollTop = msgs.scrollHeight;
   return el;
