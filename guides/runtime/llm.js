@@ -123,12 +123,30 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-        signal,
-      });
+      let resp;
+      for (let attempt = 0; ; attempt++) {
+        signal?.throwIfAborted?.();
+        resp = await fetch(`${this.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          signal,
+        });
+        if (resp.status === 429 && attempt < 3) {
+          const txt = await resp.text().catch(() => "");
+          const match = txt.match(/try again in ([\d.]+)s/i);
+          const retryHeader = resp.headers.get("retry-after");
+          const waitMs = retryHeader
+            ? parseFloat(retryHeader) * 1000
+            : match ? parseFloat(match[1]) * 1000 + 500 : 10000;
+          await new Promise((r, j) => {
+            const t = setTimeout(r, waitMs);
+            signal?.addEventListener("abort", () => { clearTimeout(t); j(signal.reason); }, { once: true });
+          });
+          continue;
+        }
+        break;
+      }
       if (!resp.ok) {
         const txt = await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used
