@@ -110,19 +110,13 @@
 
       <!-- Archana -->
       <details open>
-        <summary style="cursor:pointer;font-weight:bold;margin-bottom:10px">Archana &nbsp;₹30 per name</summary>
-        <p style="font-size:.9rem;margin:0 0 10px">Priest chants your name and birth star before the deity. One archana combo kit (₹180) is added per booking.</p>
+        <summary style="cursor:pointer;font-weight:bold;margin-bottom:10px">Archana &nbsp;₹30 per archana</summary>
+        <p style="font-size:.9rem;margin:0 0 10px">Priest performs the ritual before the deity. One archana combo kit (₹180) is added per booking.</p>
         <form id="archana-form" autocomplete="off">
-          <div id="archana-names">
-            <div class="form-row archana-name-row">
-              <div><label>Name</label><input type="text" class="arc-name" placeholder="Full name"></div>
-              <div><label>Nakshatra (optional)</label><input type="text" class="arc-nakshatra" placeholder="Birth star"></div>
-            </div>
+          <div class="form-row">
+            <div><label>Number of archanas</label><input type="number" id="arc-count" min="1" max="50" value="1" style="width:80px"></div>
           </div>
-          <div style="display:flex;gap:8px;margin:8px 0 10px;flex-wrap:wrap">
-            <button type="button" class="btn ghost small" id="add-name-btn">+ Add another name</button>
-          </div>
-          <button type="submit" class="btn">Add Archana to Cart</button>
+          <button type="submit" class="btn" style="margin-top:10px">Add Archana to Cart</button>
         </form>
       </details>
 
@@ -367,21 +361,12 @@ $('#abh-form').addEventListener('submit', e => {
   renderCart();
 });
 
-// ── Archana names ──────────────────────────────────────
-$('#add-name-btn').addEventListener('click', () => {
-  const row = document.createElement('div');
-  row.className = 'form-row archana-name-row';
-  row.innerHTML = `<div><label>Name</label><input type="text" class="arc-name" placeholder="Full name"></div>
-    <div><label>Nakshatra (optional)</label><input type="text" class="arc-nakshatra" placeholder="Birth star"></div>`;
-  $('#archana-names').append(row);
-});
-
+// ── Archana ─────────────────────────────────────────────
 $('#archana-form').addEventListener('submit', e => {
   e.preventDefault();
-  const names = [...$$('.arc-name')].map((inp,i) => ({ name:inp.value.trim(), nakshatra:($$('.arc-nakshatra')[i]?.value||'').trim()||undefined })).filter(n=>n.name);
-  if (!names.length) { alert('Enter at least one name.'); return; }
+  const count = parseInt($('#arc-count').value) || 1;
   const result = TempleApp.page.addArchanaToCart({
-    names_nakshatras: names,
+    count,
     date: $('#trip-date').value,
     name: $('#trip-name').value.trim()
   });
@@ -516,7 +501,7 @@ function renderCart() {
     html += cartRow('Abhishekam Darshan','Abhishekam Darshan',`5:00am–6:00am · ${cart.abhishekam.date} · ${cart.abhishekam.pilgrims} pilgrim${cart.abhishekam.pilgrims>1?'s':''}`, 500*cart.abhishekam.pilgrims,'abhishekam');
   }
   if (cart.archana) {
-    html += cartRow('Archana','Archana',`Names: ${cart.archana.names_nakshatras.map(n=>n.name).join(', ')}`, 30*cart.archana.names_nakshatras.length,'archana');
+    html += cartRow('Archana','Archana',`${cart.archana.count} archana${cart.archana.count>1?'s':''} · ₹30 each`, 30*cart.archana.count,'archana');
   }
   if (cart.homam) {
     html += cartRow('Homam','Homam (Sacred Fire Ritual)',`6:00am–8:00am · ${cart.homam.date} · ${cart.homam.participant_count} participant${cart.homam.participant_count>1?'s':''}`, 2500,'homam');
@@ -565,10 +550,7 @@ function resetPage() {
     t.setAttribute('aria-checked', t.dataset.type === 'free' ? 'true' : 'false');
   });
   $('#a-pilgrims').value = 1;
-  $('#archana-names').innerHTML = `<div class="form-row archana-name-row">
-    <div><label>Name</label><input type="text" class="arc-name" placeholder="Full name"></div>
-    <div><label>Nakshatra (optional)</label><input type="text" class="arc-nakshatra" placeholder="Birth star"></div>
-  </div>`;
+  $('#arc-count').value = 1;
   $('#hom-count').value = 1;
   $('#hom-purpose').value = 'general';
   renderSlots();
