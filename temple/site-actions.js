@@ -136,7 +136,7 @@ export function registerActions(actions) {
 
   actions.register({
     name: 'book_homam',
-    description: 'Books a Homam (sacred fire ritual). Fee: ₹2,500. Allocated at 6:00 am–8:00 am. Max 2 ceremonies per day, max 6 participants each. After confirming, remind the visitor to also book a regular darshan slot for later that morning.',
+    description: 'Books a Homam (sacred fire ritual). Fee: ₹2,500. Allocated at 6:00 am–8:00 am. Max 2 ceremonies per day, max 6 participants each. After confirming, remind the visitor to also book a darshan slot later in the day.',
     effect: 'irreversible',
     inputSchema: {
       type: 'object',
@@ -332,9 +332,9 @@ export function registerActions(actions) {
       type: 'object',
       properties: {
         name:    { type: 'string', description: 'Lead pilgrim full name.' },
-        contact: { type: 'string', description: 'Phone or email.' }
+        contact: { type: 'string', description: 'Phone number or email for booking confirmation.' }
       },
-      required: ['name'],
+      required: ['name', 'contact'],
       additionalProperties: false
     },
     execute(args) { return TempleApp.page.confirmCart(args); }
