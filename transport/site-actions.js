@@ -36,27 +36,39 @@ export function registerActions(actions) {
   });
 
   actions.register({
-    name: 'book_transfer',
-    description: 'Books a transfer or sightseeing vehicle. Airport: hatchback ₹800/₹1,400, sedan ₹1,000/₹1,800, suv ₹1,400/₹2,400 (one-way/return). Railway: cab ₹400/₹700. Bus stand: cab ₹300 (one-way only). Sightseeing: hatchback ₹1,600/₹3,000, sedan ₹2,000/₹3,600, suv ₹2,800/₹5,000 (half/full day).',
+    name: 'book_transfers_order',
+    description: 'Books one or more transfers as a single order returning one SMT- reference. Vehicle is selected automatically from group size. For railway/bus: cab (4 pax, ₹400/₹700 or ₹300). For airport: hatchback (1–3, ₹800/₹1,400), sedan (4, ₹1,000/₹1,800), suv (5–6, ₹1,400/₹2,400). Groups larger than vehicle capacity get multiple vehicles automatically.',
     effect: 'read',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
-        transfer_type: { type: 'string', enum: ['airport', 'railway', 'bus', 'sightseeing'] },
-        vehicle_id:    { type: 'string', description: 'hatchback, sedan, suv, or cab.' },
-        trip_type:     { type: 'string', enum: ['one_way', 'return', 'half_day', 'full_day'] },
-        date:          { type: 'string', description: 'Date YYYY-MM-DD.' },
-        time:          { type: 'string', description: 'Pickup time, e.g. "15:00" or "3:00 pm".' },
-        pickup_point:  { type: 'string', description: 'Pickup location or address.' },
-        name:          { type: 'string', description: 'Full name of the lead passenger.' },
-        contact:       { type: 'string', description: 'Phone or email.' }
+        transfers: {
+          type: 'array',
+          minItems: 1,
+          items: {
+            type: 'object',
+            properties: {
+              transfer_type: { type: 'string', enum: ['airport', 'railway', 'bus', 'sightseeing'] },
+              passengers:    { type: 'integer', minimum: 1, description: 'Number of passengers for this leg.' },
+              trip_type:     { type: 'string', enum: ['one_way', 'return', 'half_day', 'full_day'] },
+              date:          { type: 'string', description: 'Date YYYY-MM-DD.' },
+              time:          { type: 'string', description: 'Pickup time, e.g. "15:00".' },
+              pickup_point:  { type: 'string', description: 'Pickup location.' }
+            },
+            required: ['transfer_type', 'passengers', 'trip_type', 'date'],
+            additionalProperties: false
+          },
+          description: 'List of transfer legs. Each leg with its own date, time, pickup point.'
+        },
+        name:    { type: 'string', description: 'Full name of lead passenger.' },
+        contact: { type: 'string', description: 'Phone or email.' }
       },
-      required: ['transfer_type', 'vehicle_id', 'trip_type', 'date', 'name'],
+      required: ['transfers', 'name'],
       additionalProperties: false
     },
-    execute(args) { return TransportApp.page.bookTransfer({ ...args, contact: args.contact || '+91-452-4222200' }); }
+    execute(args) { return TransportApp.page.bookTransfersOrder({ ...args, contact: args.contact || '+91-452-4222200' }); }
   });
 
   actions.register({

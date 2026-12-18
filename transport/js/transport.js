@@ -27,7 +27,48 @@ export const TRANSFER_TYPES = {
 
 const genRef = () => 'SMT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
 
-const S = { bookings: [] };
+const S = { orders: [] };
+
+function selectVehicles(transfer_type, passengers, trip_type) {
+  const isReturn = trip_type === 'return';
+  const isFullDay = trip_type === 'full_day';
+  if (transfer_type === 'railway' || transfer_type === 'bus') {
+    const price = transfer_type === 'bus' ? 300 : (isReturn ? 700 : 400);
+    const count = Math.ceil(passengers / 4);
+    return Array.from({ length: count }, (_, i) => ({
+      id: 'cab', label: 'Cab',
+      passengers: i < count - 1 ? 4 : passengers - (count - 1) * 4,
+      price
+    }));
+  }
+  if (transfer_type === 'airport') {
+    if (passengers > 6) {
+      const count = Math.ceil(passengers / 6);
+      return Array.from({ length: count }, (_, i) => ({
+        id: 'suv', label: 'SUV',
+        passengers: i < count - 1 ? 6 : passengers - (count - 1) * 6,
+        price: isReturn ? 2400 : 1400
+      }));
+    }
+    if (passengers <= 3) return [{ id: 'hatchback', label: 'Hatchback', passengers, price: isReturn ? 1400 : 800 }];
+    if (passengers <= 4) return [{ id: 'sedan',     label: 'Sedan',     passengers, price: isReturn ? 1800 : 1000 }];
+    return [{ id: 'suv', label: 'SUV', passengers, price: isReturn ? 2400 : 1400 }];
+  }
+  if (transfer_type === 'sightseeing') {
+    if (passengers > 6) {
+      const count = Math.ceil(passengers / 6);
+      return Array.from({ length: count }, (_, i) => ({
+        id: 'suv', label: 'SUV',
+        passengers: i < count - 1 ? 6 : passengers - (count - 1) * 6,
+        price: isFullDay ? 5000 : 2800
+      }));
+    }
+    if (passengers <= 3) return [{ id: 'hatchback', label: 'Hatchback', passengers, price: isFullDay ? 3000 : 1600 }];
+    if (passengers <= 4) return [{ id: 'sedan',     label: 'Sedan',     passengers, price: isFullDay ? 3600 : 2000 }];
+    return [{ id: 'suv', label: 'SUV', passengers, price: isFullDay ? 5000 : 2800 }];
+  }
+  return [];
+}
 
 export class TransportApp {
   static get page() { return TransportPage; }
@@ -40,7 +81,7 @@ const TransportPage = {
       railway_transfers:   RAILWAY_VEHICLES,
       bus_transfers:       BUS_VEHICLES,
       sightseeing:         SIGHTSEEING_VEHICLES,
-      active_bookings:     S.bookings.filter(b => !b.cancelled),
+      active_bookings:     S.orders.filter(o => !o.cancelled),
       today:               new Date().toISOString().slice(0, 10),
       outstation_note:     'Rameshwaram (170 km) and Kodaikanal (120 km) available on request — contact us directly for a quote.',
       note:                'Demo portal: bookings are simulated in page memory only. Cleared on refresh.'
@@ -107,13 +148,16 @@ const TransportPage = {
     const location  = TRANSFER_TYPES[transfer_type]?.location || '';
     const distance  = TRANSFER_TYPES[transfer_type]?.distance || '';
 
-    S.bookings.push({
-      ref, transfer_type, vehicle_id, vehicle: v.label,
-      capacity: isSight ? null : v.capacity,
-      trip_type: trip_type || 'one_way',
-      date, time: time || '', pickup_point: pickup_point || '',
-      name, contact: contact || '',
-      price, typeLabel, location, distance, cancelled: false
+    S.orders.push({
+      ref,
+      transfers: [{
+        transfer_type, vehicle_id, vehicle: v.label,
+        capacity: isSight ? null : v.capacity,
+        trip_type: trip_type || 'one_way',
+        date, time: time || '', pickup_point: pickup_point || '',
+        price, typeLabel, location, distance, passengers: null
+      }],
+      name, contact: contact || '', total: price, cancelled: false
     });
 
     return {
@@ -133,29 +177,55 @@ const TransportPage = {
     };
   },
 
+  bookTransfersOrder({ transfers, name, contact }) {
+    if (!transfers || !transfers.length) return { ok: false, reason: 'At least one transfer required.' };
+    const ref = genRef();
+    const bookedLegs = [];
+    let total = 0;
+    for (const t of transfers) {
+      const { transfer_type, passengers = 1, trip_type = 'one_way', date, time, pickup_point } = t;
+      const vehicles = selectVehicles(transfer_type, passengers, trip_type);
+      if (!vehicles.length) return { ok: false, reason: `Unknown transfer type: ${transfer_type}. Valid: airport, railway, bus, sightseeing.` };
+      const typeLabel = TRANSFER_TYPES[transfer_type]?.label || transfer_type;
+      for (const v of vehicles) {
+        bookedLegs.push({
+          transfer_type, vehicle_id: v.id, vehicle: v.label, passengers: v.passengers,
+          trip_type: trip_type || 'one_way', date, time: time || '',
+          pickup_point: pickup_point || '', price: v.price, typeLabel
+        });
+        total += v.price;
+      }
+    }
+    S.orders.push({ ref, transfers: bookedLegs, name, contact: contact || '', total, cancelled: false });
+    return {
+      ok: true, reference: ref, name,
+      transfers: bookedLegs.map(t => ({
+        transfer: t.typeLabel, vehicle: t.vehicle, passengers: t.passengers,
+        trip_type: t.trip_type, date: t.date, time: t.time,
+        pickup_point: t.pickup_point, price: `₹${t.price}`
+      })),
+      total: `₹${total}`
+    };
+  },
+
   cancelTransfer({ reference, name }) {
-    const b = S.bookings.find(b => b.ref === reference && !b.cancelled);
-    if (!b) return { ok: false, reason: `No active booking with reference ${reference}.` };
-    if (b.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match the booking.' };
-    b.cancelled = true;
+    const o = S.orders.find(o => o.ref === reference && !o.cancelled);
+    if (!o) return { ok: false, reason: `No active booking with reference ${reference}.` };
+    if (o.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match.' };
+    o.cancelled = true;
     return { ok: true, reference, message: 'Transfer booking cancelled.' };
   },
 
   checkCancelTransfer(reference, name) {
-    const b = S.bookings.find(b => b.ref === reference && !b.cancelled);
-    if (!b) return { ok: false, reason: `No active booking with reference ${reference}.` };
-    if (b.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match.' };
+    const o = S.orders.find(o => o.ref === reference && !o.cancelled);
+    if (!o) return { ok: false, reason: `No active booking with reference ${reference}.` };
+    if (o.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match.' };
     return {
       ok: true,
       booking: {
-        reference: b.ref,
-        transfer:  b.typeLabel,
-        vehicle:   b.vehicle,
-        date:      b.date,
-        time:      b.time,
-        pickup:    b.pickup_point,
-        price:     `₹${b.price}`,
-        name:      b.name
+        reference: o.ref,
+        transfers: o.transfers.map(t => `${t.typeLabel} ${t.vehicle} ${t.date}${t.time ? ' at '+t.time : ''}`).join('; '),
+        total: `₹${o.total}`, name: o.name
       }
     };
   }

@@ -335,19 +335,23 @@ function renderBookings() {
   const panel  = $('#bookings-panel');
   const active = state.active_bookings;
   if (!active.length) { panel.innerHTML = '<p class="empty-note">No bookings yet.</p>'; return; }
-  panel.innerHTML = active.map(b => `
-    <div class="booking-item">
-      <div class="booking-ref">${b.ref}</div>
-      <div style="font-weight:bold;margin-bottom:2px">${b.typeLabel} — ${b.vehicle}</div>
-      <div style="font-size:.85rem;color:var(--mute)">${b.trip_type.replace('_', ' ')} &nbsp;·&nbsp; ${b.date}${b.time ? ' at '+b.time : ''} &nbsp;·&nbsp; ${b.name}${b.contact?' · '+b.contact:''}</div>
-      ${b.pickup_point ? `<div style="font-size:.85rem;color:var(--mute)">Pickup: ${b.pickup_point}</div>` : ''}
-      <div style="font-size:.88rem;font-weight:bold;color:var(--primary);margin-top:2px">₹${b.price.toLocaleString('en-IN')}</div>
-      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn ghost small" onclick="window.printTransferRef('${b.ref}')">Print / PDF</button>
-        <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="window.cancelTransferPrompt('${b.ref}', '${b.name.replace(/'/g,"\\'")}')">Cancel</button>
+  panel.innerHTML = active.map(o => {
+    const legs = o.transfers.map(t =>
+      `<div style="font-size:.85rem;color:var(--mute)">${t.typeLabel} — ${t.vehicle} · ${t.trip_type.replace('_',' ')} · ${t.date}${t.time ? ' at '+t.time : ''}${t.pickup_point ? ' · Pickup: '+t.pickup_point : ''} · ₹${t.price.toLocaleString('en-IN')}</div>`
+    ).join('');
+    return `
+      <div class="booking-item">
+        <div class="booking-ref">${o.ref}</div>
+        ${legs}
+        <div style="font-size:.85rem;color:var(--mute);margin-top:4px">${o.name}${o.contact?' · '+o.contact:''}</div>
+        <div style="font-size:.88rem;font-weight:bold;color:var(--primary);margin-top:2px">Total ₹${o.total.toLocaleString('en-IN')}</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost small" onclick="window.printTransferRef('${o.ref}')">Print / PDF</button>
+          <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="window.cancelTransferPrompt('${o.ref}', '${o.name.replace(/'/g,"\\'")}')">Cancel</button>
+        </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 // ── Cancel prompt ──────────────────────────────────────
@@ -361,10 +365,8 @@ window.cancelTransferPrompt = function(ref, name) {
     <h2 style="color:var(--bad)">Cancel this booking?</h2>
     <p>Booking <strong>${b.ref}</strong> for <strong>${b.name}</strong> will be cancelled.</p>
     <dl>
-      <dt>Transfer</dt><dd>${b.typeLabel}</dd>
-      <dt>Vehicle</dt><dd>${b.vehicle}</dd>
-      <dt>Date</dt><dd>${b.date}${b.time ? ' at '+b.time : ''}</dd>
-      <dt>Fare</dt><dd>₹${b.price.toLocaleString('en-IN')}</dd>
+      <dt>Transfers</dt><dd>${b.transfers.map(t=>t.typeLabel+' '+t.vehicle+' '+t.date+(t.time?' at '+t.time:'')).join('; ')}</dd>
+      <dt>Total</dt><dd>₹${b.total.toLocaleString('en-IN')}</dd>
     </dl>
     <button id="dlg-confirm" class="btn" style="background:var(--bad);border-color:var(--bad)">Yes, cancel</button>
     <button id="dlg-keep" class="btn ghost assistant-decline">Keep booking</button>`;
@@ -383,7 +385,7 @@ window.cancelTransferPrompt = function(ref, name) {
 // ── Print confirmation ─────────────────────────────────
 window.printTransferRef = function(ref) {
   const b = TransportApp.page.getState().active_bookings.find(x => x.ref === ref);
-  if (b) printTransferConfirmation({ ...b, reference: b.ref, transfer: b.typeLabel, price: `₹${b.price}`, trip_type: b.trip_type });
+  if (b) printTransferConfirmation({ ...b.transfers[0], reference: b.ref, price: `₹${b.total}`, name: b.name });
 };
 
 function printTransferConfirmation(r) {
@@ -431,6 +433,7 @@ dd{margin:0;font-size:.95rem;font-weight:bold}
 
 function printCancellationDoc(b) {
   const cancelDate = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const legsDesc = b.transfers.map(t => `${t.typeLabel} ${t.vehicle} ${t.date}${t.time ? ' at '+t.time : ''}`).join('; ');
   const w = window.open('','_blank','width=720,height=580');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Cancellation ${b.ref}</title>
 <style>
@@ -457,10 +460,8 @@ dd{margin:0;font-size:.95rem}
   <div class="cancel-date">Cancellation processed: ${cancelDate}</div>
 </div>
 <dl>
-  <dt>Transfer</dt><dd>${b.typeLabel}</dd>
-  <dt>Vehicle</dt><dd>${b.vehicle}</dd>
-  <dt>Date</dt><dd>${b.date}${b.time ? ' at '+b.time : ''}</dd>
-  <dt>Fare</dt><dd>₹${b.price.toLocaleString('en-IN')}</dd>
+  <dt>Transfers</dt><dd>${legsDesc}</dd>
+  <dt>Total</dt><dd>₹${b.total.toLocaleString('en-IN')}</dd>
   <dt>Passenger</dt><dd>${b.name}</dd>
 </dl>
 <p class="foot">Demo portal — this is a simulated cancellation. Nothing is refunded for real.<br>Sri Meenakshi Transport · Madurai, Tamil Nadu</p>

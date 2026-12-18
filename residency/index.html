@@ -281,7 +281,7 @@ $('#booking-form').addEventListener('submit', e => {
 
   if (!result.ok) { alert(result.reason); return; }
   renderBookings();
-  printBookingConfirmation(result);
+  printBookingConfirmation({ ...result, room: result.rooms.map(r=>r.room).join(', '), beds: result.rooms.map(r=>r.beds).join(', '), features: result.rooms.map(r=>r.features).join(', '), guests: result.rooms.reduce((s,r)=>s+r.guests,0), nights: result.nights });
 
   // Reset form
   $('#book-room').value = '';
@@ -297,18 +297,18 @@ function renderBookings() {
   const panel  = $('#bookings-panel');
   const active = state.active_bookings;
   if (!active.length) { panel.innerHTML = '<p class="empty-note">No bookings yet.</p>'; return; }
-  panel.innerHTML = active.map(b => {
-    const room = ROOM_CATALOG.find(r => r.id === b.room_id);
-    const n    = Math.round((new Date(b.checkout) - new Date(b.checkin)) / (1000*60*60*24));
+  panel.innerHTML = active.map(o => {
+    const n = Math.round((new Date(o.checkout) - new Date(o.checkin)) / (1000*60*60*24));
+    const roomLines = o.rooms.map(r => `${r.room_label} · ${r.guests} guest${r.guests>1?'s':''}`).join(' &nbsp;|&nbsp; ');
     return `
       <div class="booking-item">
-        <div class="booking-ref">${b.ref}</div>
-        <div style="font-weight:bold;margin-bottom:2px">${room?.label || b.room_id}</div>
-        <div style="font-size:.85rem;color:var(--mute)">${b.checkin} → ${b.checkout} &nbsp;·&nbsp; ${n} night${n>1?'s':''} &nbsp;·&nbsp; ${b.guests} guest${b.guests>1?'s':''} &nbsp;·&nbsp; ${b.name}${b.contact?' · '+b.contact:''}</div>
-        <div style="font-size:.88rem;font-weight:bold;color:var(--primary);margin-top:2px">₹${b.total.toLocaleString('en-IN')}</div>
+        <div class="booking-ref">${o.ref}</div>
+        <div style="font-weight:bold;margin-bottom:2px">${roomLines}</div>
+        <div style="font-size:.85rem;color:var(--mute)">${o.checkin} → ${o.checkout} &nbsp;·&nbsp; ${n} night${n>1?'s':''} &nbsp;·&nbsp; ${o.name}${o.contact?' · '+o.contact:''}</div>
+        <div style="font-size:.88rem;font-weight:bold;color:var(--primary);margin-top:2px">₹${o.total.toLocaleString('en-IN')}</div>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn ghost small" onclick="window.printBookingRef('${b.ref}')">Print / PDF</button>
-          <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="window.cancelBookingPrompt('${b.ref}', '${b.name.replace(/'/g,"\\'")}')">Cancel Booking</button>
+          <button class="btn ghost small" onclick="window.printBookingRef('${o.ref}')">Print / PDF</button>
+          <button class="btn small" style="background:var(--bad);border-color:var(--bad)" onclick="window.cancelBookingPrompt('${o.ref}', '${o.name.replace(/'/g,"\\'")}')">Cancel Booking</button>
         </div>
       </div>
     `;
@@ -320,14 +320,14 @@ window.cancelBookingPrompt = function(ref, name) {
   const state = ResidencyApp.page.getState();
   const b = state.active_bookings.find(x => x.ref === ref);
   if (!b) return;
-  const room = ROOM_CATALOG.find(r => r.id === b.room_id);
+  const roomDesc = b.rooms.map(r => `${r.room_label} (${r.guests} guest${r.guests>1?'s':''})`).join(', ');
   const dialog = document.createElement('dialog');
   dialog.className = 'assistant-review';
   dialog.innerHTML = `
     <h2 style="color:var(--bad)">Cancel this booking?</h2>
     <p>Booking <strong>${b.ref}</strong> for <strong>${b.name}</strong> will be cancelled.</p>
     <dl>
-      <dt>Room</dt><dd>${room?.label || b.room_id}</dd>
+      <dt>Rooms</dt><dd>${roomDesc}</dd>
       <dt>Dates</dt><dd>${b.checkin} → ${b.checkout}</dd>
       <dt>Total</dt><dd>₹${b.total.toLocaleString('en-IN')}</dd>
     </dl>
@@ -341,17 +341,15 @@ window.cancelBookingPrompt = function(ref, name) {
     const result = ResidencyApp.page.cancelBooking({ reference: ref, name });
     if (!result.ok) { alert(result.reason); return; }
     renderBookings();
-    printCancellationDoc(b, room);
+    printCancellationDoc(b);
   };
 };
 
 // ── Print confirmation ─────────────────────────────────
 window.printBookingRef = function(ref) {
   const b = ResidencyApp.page.getState().active_bookings.find(x => x.ref === ref);
-  if (b) {
-    const room = ROOM_CATALOG.find(r => r.id === b.room_id);
-    printBookingConfirmation({ ...b, reference: b.ref, room: room?.label || b.room_id, beds: room?.beds, features: room?.features, nights: Math.round((new Date(b.checkout)-new Date(b.checkin))/(1000*60*60*24)), line_items: b.lineItems, total: `₹${b.total}`, checkin_time: '11:00 am', checkout_time: '10:00 am' });
-  }
+  if (!b) return;
+  printBookingConfirmation({ ...b, reference: b.ref, room: b.rooms.map(r=>r.room_label).join(', '), line_items: b.lineItems, total: `₹${b.total}`, checkin_time: '11:00 am', checkout_time: '10:00 am' });
 };
 
 function printBookingConfirmation(r) {
@@ -407,8 +405,9 @@ tr:last-child td{border-bottom:none}
   w.document.close();
 }
 
-function printCancellationDoc(b, room) {
+function printCancellationDoc(b) {
   const cancelDate = new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const roomDesc = b.rooms.map(r => `${r.room_label} (${r.guests} guest${r.guests>1?'s':''})`).join(', ');
   const w = window.open('','_blank','width=720,height=600');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Cancellation ${b.ref}</title>
 <style>
@@ -437,10 +436,9 @@ dd{margin:0;font-size:.95rem}
 </div>
 <div class="meta">Guest: <strong>${b.name}</strong></div>
 <dl>
-  <dt>Room</dt><dd>${room?.label || b.room_id}</dd>
+  <dt>Rooms</dt><dd>${roomDesc}</dd>
   <dt>Check-in</dt><dd>${b.checkin}</dd>
   <dt>Check-out</dt><dd>${b.checkout}</dd>
-  <dt>Guests</dt><dd>${b.guests}</dd>
   <dt>Amount</dt><dd>₹${b.total.toLocaleString('en-IN')}</dd>
 </dl>
 <p class="foot">Demo portal — this is a simulated cancellation. Nothing is refunded for real.<br>Sri Meenakshi Residency · Madurai, Tamil Nadu</p>

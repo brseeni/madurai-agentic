@@ -37,7 +37,7 @@ const EARLY_LATE_RATE = 300;
 
 const genRef = () => 'SMR-' + Math.random().toString(36).slice(2, 7).toUpperCase();
 
-const S = { bookings: [] };
+const S = { orders: [] };
 
 const nights = (checkin, checkout) => {
   const ms = new Date(checkout) - new Date(checkin);
@@ -45,10 +45,11 @@ const nights = (checkin, checkout) => {
 };
 
 const hasConflict = (roomId, checkin, checkout) =>
-  S.bookings.some(b =>
-    !b.cancelled && b.room_id === roomId &&
-    new Date(b.checkout) > new Date(checkin) &&
-    new Date(b.checkin)  < new Date(checkout)
+  S.orders.some(o =>
+    !o.cancelled &&
+    o.rooms.some(r => r.room_id === roomId) &&
+    new Date(o.checkout) > new Date(checkin) &&
+    new Date(o.checkin)  < new Date(checkout)
   );
 
 function calcMealCost(meals, n) {
@@ -90,7 +91,7 @@ const ResidencyPage = {
     return {
       rooms: ROOM_CATALOG,
       meals: MEAL_CATALOG,
-      active_bookings: S.bookings.filter(b => !b.cancelled),
+      active_bookings: S.orders.filter(o => !o.cancelled),
       checkin_time:  CHECKIN_TIME,
       checkout_time: CHECKOUT_TIME,
       early_late_policy: `Early check-in or late check-out within 1 hour of standard time: ₹${EARLY_LATE_RATE}/hour. More than 1 hour: full extra night charged.`,
@@ -149,72 +150,55 @@ const ResidencyPage = {
     return { ok: true, room: room.label, checkin, checkout, nights: n, guests, line_items: lineItems, total: `₹${total}` };
   },
 
-  bookRoom({ room_id, checkin, checkout, guests, name, contact, meals_per_day, early_checkin_hours, late_checkout_hours }) {
-    const room = ROOM_CATALOG.find(r => r.id === room_id);
-    if (!room) return { ok: false, reason: `Unknown room type: ${room_id}` };
+  bookRoomsOrder({ rooms, checkin, checkout, name, contact }) {
     const n = nights(checkin, checkout);
     if (n <= 0) return { ok: false, reason: 'Check-out must be after check-in.' };
-    if (guests > room.max_guests) return { ok: false, reason: `${room.label} accommodates max ${room.max_guests} guests.` };
-    if (hasConflict(room_id, checkin, checkout)) return { ok: false, reason: `${room.label} is already booked for those dates. Try a different room type or dates.` };
-
-    const roomCost = room.rate * n;
-    const lineItems = [{ label: `${room.label} × ${n} night${n > 1 ? 's' : ''}`, amount: roomCost }];
-    let total = roomCost;
-
-    const meals = calcMealCost(meals_per_day, n);
-    lineItems.push(...meals.items);
-    total += meals.total;
-
-    const addOns = calcAddOns(room, early_checkin_hours || 0, late_checkout_hours || 0);
-    lineItems.push(...addOns.items);
-    total += addOns.total;
-
+    if (!rooms || !rooms.length) return { ok: false, reason: 'At least one room required.' };
+    const orderedRooms = [];
+    const lineItems = [];
+    let total = 0;
+    for (const r of rooms) {
+      const room = ROOM_CATALOG.find(x => x.id === r.room_id);
+      if (!room) return { ok: false, reason: `Unknown room type: ${r.room_id}` };
+      if (r.guests > room.max_guests) return { ok: false, reason: `${room.label} accommodates max ${room.max_guests} guests.` };
+      const cost = room.rate * n;
+      orderedRooms.push({ room_id: r.room_id, room_label: room.label, beds: room.beds, features: room.features, guests: r.guests, rate: room.rate, nights: n, cost });
+      lineItems.push({ label: `${room.label} × ${n} night${n > 1 ? 's' : ''} (${r.guests} guest${r.guests > 1 ? 's' : ''})`, amount: cost });
+      total += cost;
+    }
     const ref = genRef();
-    S.bookings.push({
-      ref, room_id, checkin, checkout, guests, name, contact: contact || '',
-      total, lineItems, meals_per_day: meals_per_day || [], cancelled: false
-    });
+    S.orders.push({ ref, rooms: orderedRooms, checkin, checkout, name, contact: contact || '', total, lineItems, cancelled: false });
     return {
-      ok:            true,
-      reference:     ref,
-      room:          room.label,
-      beds:          room.beds,
-      features:      room.features,
-      checkin,
-      checkout,
-      nights:        n,
-      guests,
-      name,
-      checkin_time:  CHECKIN_TIME,
-      checkout_time: CHECKOUT_TIME,
-      line_items:    lineItems,
-      total:         `₹${total}`
+      ok: true, reference: ref, checkin, checkout, nights: n, name,
+      rooms: orderedRooms.map(r => ({ room: r.room_label, beds: r.beds, features: r.features, guests: r.guests, cost: `₹${r.cost}` })),
+      line_items: lineItems, total: `₹${total}`,
+      checkin_time: CHECKIN_TIME, checkout_time: CHECKOUT_TIME
     };
   },
 
+  bookRoom({ room_id, checkin, checkout, guests, name, contact, early_checkin_hours, late_checkout_hours }) {
+    return this.bookRoomsOrder({ rooms: [{ room_id, guests }], checkin, checkout, name, contact });
+  },
+
   cancelBooking({ reference, name }) {
-    const b = S.bookings.find(b => b.ref === reference && !b.cancelled);
-    if (!b) return { ok: false, reason: `No active booking with reference ${reference}.` };
-    if (b.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match the booking.' };
-    b.cancelled = true;
+    const o = S.orders.find(o => o.ref === reference && !o.cancelled);
+    if (!o) return { ok: false, reason: `No active booking with reference ${reference}.` };
+    if (o.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match the booking.' };
+    o.cancelled = true;
     return { ok: true, reference, message: 'Booking cancelled successfully.' };
   },
 
   checkCancelBooking(reference, name) {
-    const b = S.bookings.find(b => b.ref === reference && !b.cancelled);
-    if (!b) return { ok: false, reason: `No active booking with reference ${reference}.` };
-    if (b.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match.' };
-    const room = ROOM_CATALOG.find(r => r.id === b.room_id);
+    const o = S.orders.find(o => o.ref === reference && !o.cancelled);
+    if (!o) return { ok: false, reason: `No active booking with reference ${reference}.` };
+    if (o.name.toLowerCase() !== name.toLowerCase()) return { ok: false, reason: 'Name does not match.' };
     return {
       ok: true,
       booking: {
-        reference: b.ref,
-        room:      room?.label || b.room_id,
-        checkin:   b.checkin,
-        checkout:  b.checkout,
-        guests:    b.guests,
-        total:     `₹${b.total}`,
-        name:      b.name
+        reference: o.ref,
+        rooms: o.rooms.map(r => `${r.room_label} (${r.guests} guest${r.guests > 1 ? 's' : ''})`).join(', '),
+        checkin: o.checkin, checkout: o.checkout,
+        total: `₹${o.total}`, name: o.name
       }
     };
   }

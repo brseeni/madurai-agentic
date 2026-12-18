@@ -60,27 +60,37 @@ export function registerActions(actions) {
   });
 
   actions.register({
-    name: 'book_room',
-    description: 'Books a room. room_id values: standard_suite (₹1,200/night, 1 king, max 2 guests), family_suite (₹2,400/night, 2 queens, max 4 guests), deluxe_suite (₹3,200/night, 1 king, gopuram view, max 2 guests). Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only. Meals are ordered during the stay, not at booking.',
+    name: 'book_rooms_order',
+    description: 'Books one or more rooms as a single order returning one SMR- reference. room_id values: standard_suite (₹1,200/night, max 2 guests), family_suite (₹2,400/night, max 4 guests), deluxe_suite (₹3,200/night, gopuram view, max 2 guests). All rooms share the same check-in/check-out. Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only.',
     effect: 'read',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
-        room_id:  { type: 'string', enum: ['standard_suite', 'family_suite', 'deluxe_suite'] },
+        rooms: {
+          type: 'array',
+          minItems: 1,
+          items: {
+            type: 'object',
+            properties: {
+              room_id: { type: 'string', enum: ['standard_suite', 'family_suite', 'deluxe_suite'] },
+              guests:  { type: 'integer', minimum: 1, maximum: 10 }
+            },
+            required: ['room_id', 'guests'],
+            additionalProperties: false
+          },
+          description: 'List of rooms to book. For 10 guests needing family suites (max 4 each), pass 3 family_suite entries.'
+        },
         checkin:  { type: 'string', description: 'Check-in date YYYY-MM-DD.' },
         checkout: { type: 'string', description: 'Check-out date YYYY-MM-DD.' },
-        guests:   { type: 'integer', minimum: 1, maximum: 10 },
         name:     { type: 'string', description: 'Full name of lead guest.' },
-        contact:  { type: 'string', description: 'Phone or email.' },
-        early_checkin_hours: { type: 'number', description: '0–1 hours before 11am. Over 1 = full extra night.' },
-        late_checkout_hours: { type: 'number', description: '0–1 hours after 10am. Over 1 = full extra night.' }
+        contact:  { type: 'string', description: 'Phone or email.' }
       },
-      required: ['room_id', 'checkin', 'checkout', 'guests', 'name'],
+      required: ['rooms', 'checkin', 'checkout', 'name'],
       additionalProperties: false
     },
-    execute(args) { return ResidencyApp.page.bookRoom({ ...args, contact: args.contact || '+91-452-4221100' }); }
+    execute(args) { return ResidencyApp.page.bookRoomsOrder({ ...args, contact: args.contact || '+91-452-4221100' }); }
   });
 
   actions.register({
