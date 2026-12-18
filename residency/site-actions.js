@@ -75,8 +75,8 @@ export function registerActions(actions) {
   actions.register({
     name: 'book_room',
     description: 'Books a room. room_id values: standard_suite (₹1,200/night, 1 king, max 2 guests), family_suite (₹2,400/night, 2 queens, max 4 guests), deluxe_suite (₹3,200/night, 1 king, gopuram view, max 2 guests). Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only.',
-    effect: 'write',
-    availability: 'top-level',
+    effect: 'read',
+    availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',

@@ -43,8 +43,8 @@ export function registerActions(actions) {
   actions.register({
     name: 'book_tour',
     description: 'Books a guided tour. package_id values: inner_sanctum (2 hrs), heritage_walk (3 hrs, auto included), full_day (7 hrs, taxi + lunch), sunrise_alagar (8 hrs from 6 am, Slot 1 darshan required), photography_tour (4 hrs walking). Pricing: 1–2 people = individual flat rate; 3–10 people = group rate per person.',
-    effect: 'write',
-    availability: 'top-level',
+    effect: 'read',
+    availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
