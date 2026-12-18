@@ -90,29 +90,16 @@ export function registerActions(actions) {
 
   actions.register({
     name: 'book_archana',
-    description: 'Books archana. Priest chants each name and nakshatra before the deity. Fee: ₹30 per name. One archana combo kit (₹180) is added per booking regardless of how many names.',
+    description: 'Books archana. Priest performs the ritual the given number of times before the deity. Fee: ₹30 per count. One archana combo kit (₹180) is added per booking.',
     effect: 'irreversible',
     inputSchema: {
       type: 'object',
       properties: {
-        names_nakshatras: {
-          type: 'array',
-          minItems: 1,
-          items: {
-            type: 'object',
-            properties: {
-              name:      { type: 'string', description: 'Full name.' },
-              nakshatra: { type: 'string', description: 'Birth star (nakshatra). Optional if unknown.' }
-            },
-            required: ['name'],
-            additionalProperties: false
-          },
-          description: 'List of names (and nakshatras where known) for archana.'
-        },
-        date: { type: 'string', description: 'Date YYYY-MM-DD.' },
-        name: { type: 'string', description: 'Full name of the lead pilgrim making the booking.' }
+        count: { type: 'integer', minimum: 1, maximum: 50, description: 'Number of archanas to book.' },
+        date:  { type: 'string', description: 'Date YYYY-MM-DD.' },
+        name:  { type: 'string', description: 'Full name of the lead pilgrim making the booking.' }
       },
-      required: ['names_nakshatras', 'date', 'name'],
+      required: ['count', 'date', 'name'],
       additionalProperties: false
     },
     execute(args) { return TempleApp.page.bookArchana(args); }
@@ -263,28 +250,16 @@ export function registerActions(actions) {
 
   actions.register({
     name: 'add_archana_to_cart',
-    description: 'Adds archana to the cart. ₹30/name + ₹180 combo kit auto-added to offerings.',
+    description: 'Adds archana to the cart. ₹30 per count + ₹180 combo kit auto-added to offerings.',
     effect: 'write',
     inputSchema: {
       type: 'object',
       properties: {
-        names_nakshatras: {
-          type: 'array',
-          minItems: 1,
-          items: {
-            type: 'object',
-            properties: {
-              name:      { type: 'string' },
-              nakshatra: { type: 'string' }
-            },
-            required: ['name'],
-            additionalProperties: false
-          }
-        },
-        date: { type: 'string' },
-        name: { type: 'string' }
+        count: { type: 'integer', minimum: 1, maximum: 50, description: 'Number of archanas to book.' },
+        date:  { type: 'string' },
+        name:  { type: 'string' }
       },
-      required: ['names_nakshatras', 'date', 'name'],
+      required: ['count', 'date', 'name'],
       additionalProperties: false
     },
     execute(args) { return TempleApp.page.addArchanaToCart(args); }

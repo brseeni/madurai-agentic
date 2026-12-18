@@ -39,7 +39,7 @@ const genRef = prefix => prefix + '-' + Math.random().toString(36).slice(2, 7).t
 const S = {
   darshan:     [],   // {ref,darshan_type,slot_id,date,visitors,name,contact,cancelled}
   abhishekam:  [],   // {ref,date,pilgrims,name,contact,cancelled}
-  archana:     [],   // {ref,date,slot_id,names_nakshatras,name,cancelled}
+  archana:     [],   // {ref,date,count,name,cancelled}
   homam:       [],   // {ref,date,participant_count,participant_names,purpose,name,cancelled}
   offerings:   [],   // {offering_id,quantity}  — pending cart
   prasadam:    [],   // {prasadam_id,quantity}   — pending cart
@@ -146,18 +146,16 @@ const TemplePage = {
     return { ok: true, reference, message: 'Abhishekam Darshan booking cancelled.' };
   },
 
-  bookArchana({ names_nakshatras, date, name }) {
-    if (!Array.isArray(names_nakshatras) || names_nakshatras.length === 0)
-      return { ok: false, reason: 'At least one name is required for archana.' };
+  bookArchana({ count, date, name }) {
+    if (!count || count < 1) return { ok: false, reason: 'count must be at least 1.' };
     const hasDarshan = S.darshan.some(b => b.date === date && !b.cancelled);
     if (!hasDarshan) return { ok: false, reason: `Archana requires an active darshan booking for ${date}. Please book darshan first, then archana.` };
     const ref = genRef('ARC');
-    S.archana.push({ ref, names_nakshatras, date, name, cancelled: false });
-    // Auto-add one combo kit per booking.
+    S.archana.push({ ref, count, date, name, cancelled: false });
     const ex = S.offerings.find(o => o.offering_id === 'combo_kit');
     if (ex) ex.quantity += 1; else S.offerings.push({ offering_id: 'combo_kit', quantity: 1 });
-    const fee = 30 * names_nakshatras.length;
-    return { ok: true, reference: ref, names_count: names_nakshatras.length, archana_fee: `₹${fee}`, date, combo_kit_added: true, combo_kit_note: 'One Archana combo kit (₹180) added to your offerings order.' };
+    const fee = 30 * count;
+    return { ok: true, reference: ref, count, archana_fee: `₹${fee}`, date, combo_kit_added: true, combo_kit_note: 'One Archana combo kit (₹180) added to your offerings order.' };
   },
 
   cancelArchana({ reference, name }) {
@@ -255,12 +253,12 @@ const TemplePage = {
     return { ok: true, message: 'Abhishekam Darshan added to cart.', fee: `₹${500 * pilgrims}` };
   },
 
-  addArchanaToCart({ names_nakshatras, date, name }) {
-    if (!Array.isArray(names_nakshatras) || names_nakshatras.length === 0) return { ok: false, reason: 'At least one name required.' };
-    CART.archana = { names_nakshatras, date, name };
+  addArchanaToCart({ count, date, name }) {
+    if (!count || count < 1) return { ok: false, reason: 'count must be at least 1.' };
+    CART.archana = { count, date, name };
     const ex = S.offerings.find(o => o.offering_id === 'combo_kit');
     if (ex) ex.quantity = Math.max(ex.quantity, 1); else S.offerings.push({ offering_id: 'combo_kit', quantity: 1 });
-    return { ok: true, message: 'Archana added to cart. Combo kit (₹180) added to offerings — you can remove it if not needed.', fee: `₹${30 * names_nakshatras.length}` };
+    return { ok: true, message: 'Archana added to cart. Combo kit (₹180) added to offerings — you can remove it if not needed.', fee: `₹${30 * count}` };
   },
 
   addHomamToCart({ date, participant_count, participant_names, purpose, name }) {
@@ -314,8 +312,8 @@ const TemplePage = {
       CART.abhishekam = null;
     }
     if (CART.archana) {
-      const fee = 30 * CART.archana.names_nakshatras.length;
-      lineItems.push({ category: 'Archana', label: 'Archana', detail: `Names: ${CART.archana.names_nakshatras.map(n => n.name).join(', ')}`, date: CART.archana.date, fee });
+      const fee = 30 * CART.archana.count;
+      lineItems.push({ category: 'Archana', label: 'Archana', detail: `${CART.archana.count} archana${CART.archana.count > 1 ? 's' : ''} at ₹30 each`, date: CART.archana.date, fee });
       total += fee;
       S.archana.push({ ref: ref + '-C', ...CART.archana, cancelled: false });
       CART.archana = null;
