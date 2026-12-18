@@ -164,7 +164,7 @@ export function registerActions(actions) {
   actions.register({
     name: 'confirm_cart',
     description: 'Confirms everything in the cart (darshan, abhishekam, archana, homam, offerings, prasadam) as one pilgrimage booking. Generates a single PIL-XXXXX reference. Always call get_temple_state first to show the user the cart contents before confirming.',
-    effect: 'irreversible',
+    effect: 'write',
     inputSchema: {
       type: 'object',
       properties: {
