@@ -3,51 +3,56 @@ export const TOUR_PACKAGES = [
     id: 'inner_sanctum',
     label: 'Temple Inner Sanctum Tour',
     duration: '2 hours',
+    start_time: '2:00 pm',
     includes: 'Expert guide, inner gopuram entry, sculpture history',
     vehicle: null,
     price_individual: 500,
     price_group: 350,
-    note: 'Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
+    note: 'Fixed daily start: 2:00 pm. Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
   },
   {
     id: 'heritage_walk',
     label: 'Old Madurai Heritage Walk',
     duration: '3 hours',
+    start_time: '4:00 pm',
     includes: 'Temple exterior, bazaar, textile district. Auto-rickshaw included.',
     vehicle: 'auto',
     price_individual: 700,
     price_group: 500,
-    note: 'Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
+    note: 'Fixed daily start: 4:00 pm. Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
   },
   {
     id: 'full_day',
     label: 'Full-day Madurai Experience',
     duration: '7 hours',
+    start_time: '8:00 am',
     includes: 'Temple, old city, Nayak Palace, Teppakulam tank, lunch. Taxi included.',
     vehicle: 'taxi',
     price_individual: 1500,
     price_group: 1100,
-    note: 'Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
+    note: 'Fixed daily start: 8:00 am. Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
   },
   {
     id: 'sunrise_alagar',
     label: 'Sunrise Temple & Alagar Kovil',
     duration: '8 hours',
+    start_time: '6:00 am',
     includes: '6:00 am darshan (Slot 1) + Alagar Kovil hill temple (20 km) + lunch. Taxi included.',
     vehicle: 'taxi',
     price_individual: 2000,
     price_group: 1500,
-    note: 'Starts at 6:00 am — visitor must have Slot 1 darshan at Meenakshi Temple. Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
+    note: 'Fixed daily start: 6:00 am — visitor must have Slot 1 darshan at Meenakshi Temple. Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
   },
   {
     id: 'photography_tour',
     label: 'Gopuram Photography Tour',
     duration: '4 hours',
+    start_time: '4:00 pm',
     includes: 'Best angles, lighting windows, architecture. Walking tour — no vehicle.',
     vehicle: null,
     price_individual: 800,
     price_group: 600,
-    note: 'Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
+    note: 'Fixed daily start: 4:00 pm. Individual flat rate (1–2 people). Group rate (3–10 people) is per person.'
   }
 ];
 
@@ -111,6 +116,7 @@ const GuidesPage = {
       ok: true,
       reference: ref,
       package: pkg.label,
+      start_time: pkg.start_time,
       duration: pkg.duration,
       includes: pkg.includes,
       date,
