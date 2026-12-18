@@ -224,7 +224,7 @@ const TemplePage = {
     let total = 0;
     if (CART.darshan) total += (DARSHAN_TYPES[CART.darshan.darshan_type]?.fee || 0) * CART.darshan.visitors;
     if (CART.abhishekam) total += 500 * CART.abhishekam.pilgrims;
-    if (CART.archana)    total += 30 * CART.archana.names_nakshatras.length;
+    if (CART.archana)    total += 30 * CART.archana.count;
     if (CART.homam)      total += 2500;
     total += S.offerings.reduce((n, o) => { const c = OFFERINGS_CATALOG.find(x => x.id === o.offering_id); return n + (c ? c.price * o.quantity : 0); }, 0);
     total += S.prasadam.reduce((n, p)  => { const c = PRASADAM_CATALOG.find(x => x.id === p.prasadam_id);  return n + (c ? c.price * p.quantity : 0); }, 0);
