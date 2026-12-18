@@ -6,6 +6,8 @@ export function registerActions(actions) {
     name: 'get_residency_state',
     description: 'Returns room types with rates, meal options, check-in/out policies, and all active bookings. Always call first.',
     effect: 'read',
+    availability: 'bridge',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {},
@@ -18,6 +20,8 @@ export function registerActions(actions) {
     name: 'search_rooms',
     description: 'Searches room availability for given dates and guest count. Returns available rooms with per-night rates and total costs.',
     effect: 'read',
+    availability: 'bridge',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
@@ -37,6 +41,8 @@ export function registerActions(actions) {
     name: 'quote_stay',
     description: 'Quotes the total cost for a stay including room nights, optional meal plan, and early/late check-in-out add-ons. Use before booking to show the visitor a full breakdown.',
     effect: 'read',
+    availability: 'bridge',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
@@ -70,6 +76,8 @@ export function registerActions(actions) {
     name: 'book_room',
     description: 'Books a room. room_id values: standard_suite (₹1,200/night, 1 king, max 2 guests), family_suite (₹2,400/night, 2 queens, max 4 guests), deluxe_suite (₹3,200/night, 1 king, gopuram view, max 2 guests). Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only.',
     effect: 'write',
+    availability: 'top-level',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
@@ -104,6 +112,8 @@ export function registerActions(actions) {
     name: 'cancel_booking',
     description: 'Cancels a room booking by reference and name.',
     effect: 'irreversible',
+    availability: 'top-level',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {

@@ -6,6 +6,8 @@ export function registerActions(actions) {
     name: 'get_tours_state',
     description: 'Returns all tour packages with pricing and current active bookings. Always call first. Pass date (YYYY-MM-DD) to see how many tours are already booked that day.',
     effect: 'read',
+    availability: 'bridge',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
@@ -22,6 +24,8 @@ export function registerActions(actions) {
     name: 'check_guide_availability',
     description: 'Checks guide availability for a date and group size, and returns per-person pricing for every package at that group size. Use before booking to quote the visitor.',
     effect: 'read',
+    availability: 'bridge',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
@@ -40,6 +44,8 @@ export function registerActions(actions) {
     name: 'book_tour',
     description: 'Books a guided tour. package_id values: inner_sanctum (2 hrs), heritage_walk (3 hrs, auto included), full_day (7 hrs, taxi + lunch), sunrise_alagar (8 hrs from 6 am, Slot 1 darshan required), photography_tour (4 hrs walking). Pricing: 1–2 people = individual flat rate; 3–10 people = group rate per person.',
     effect: 'write',
+    availability: 'top-level',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
@@ -63,6 +69,8 @@ export function registerActions(actions) {
     name: 'cancel_tour',
     description: 'Cancels an active tour booking by reference number and name.',
     effect: 'irreversible',
+    availability: 'top-level',
+    callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
       properties: {
