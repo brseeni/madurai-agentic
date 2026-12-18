@@ -183,8 +183,11 @@ const TransportPage = {
     const bookedLegs = [];
     let total = 0;
     for (const t of transfers) {
-      const { transfer_type, passengers = 1, trip_type = 'one_way', date, time, pickup_point } = t;
-      const vehicles = selectVehicles(transfer_type, passengers, trip_type);
+      const rawTrip = (t.trip_type || 'one_way').toLowerCase().replace(/-/g, '_');
+      const { transfer_type, passengers = 1, date, time, pickup_point } = t;
+      const trip_type = ['return', 'half_day', 'full_day'].includes(rawTrip) ? rawTrip : 'one_way';
+      const pax = parseInt(passengers) || 1;
+      const vehicles = selectVehicles(transfer_type, pax, trip_type);
       if (!vehicles.length) return { ok: false, reason: `Unknown transfer type: ${transfer_type}. Valid: airport, railway, bus, sightseeing.` };
       const typeLabel = TRANSFER_TYPES[transfer_type]?.label || transfer_type;
       for (const v of vehicles) {

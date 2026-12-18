@@ -62,7 +62,7 @@ export function registerActions(actions) {
   actions.register({
     name: 'book_rooms_order',
     description: 'Books one or more rooms as a single order returning one SMR- reference. room_id values: standard_suite (₹1,200/night, max 2 guests), family_suite (₹2,400/night, max 4 guests), deluxe_suite (₹3,200/night, gopuram view, max 2 guests). All rooms share the same check-in/check-out. Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only.',
-    effect: 'read',
+    effect: 'write',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {

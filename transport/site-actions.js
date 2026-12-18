@@ -38,7 +38,7 @@ export function registerActions(actions) {
   actions.register({
     name: 'book_transfers_order',
     description: 'Books one or more transfers as a single order returning one SMT- reference. Vehicle is selected automatically from group size. For railway/bus: cab (4 pax, ₹400/₹700 or ₹300). For airport: hatchback (1–3, ₹800/₹1,400), sedan (4, ₹1,000/₹1,800), suv (5–6, ₹1,400/₹2,400). Groups larger than vehicle capacity get multiple vehicles automatically.',
-    effect: 'read',
+    effect: 'write',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
@@ -52,7 +52,7 @@ export function registerActions(actions) {
             properties: {
               transfer_type: { type: 'string', enum: ['airport', 'railway', 'bus', 'sightseeing'] },
               passengers:    { type: 'integer', minimum: 1, description: 'Number of passengers for this leg.' },
-              trip_type:     { type: 'string', enum: ['one_way', 'return', 'half_day', 'full_day'] },
+              trip_type:     { type: 'string', description: 'one_way (single trip), return (round trip same day), half_day (4-hr sightseeing), full_day (8-hr sightseeing).' },
               date:          { type: 'string', description: 'Date YYYY-MM-DD.' },
               time:          { type: 'string', description: 'Pickup time, e.g. "15:00".' },
               pickup_point:  { type: 'string', description: 'Pickup location.' }
