@@ -5,13 +5,11 @@ export const AIRPORT_VEHICLES = [
 ];
 
 export const RAILWAY_VEHICLES = [
-  { id: 'auto', label: 'Auto-rickshaw', capacity: 'Up to 3 passengers', one_way: 200, return_fare: 360 },
-  { id: 'cab',  label: 'Cab',           capacity: 'Up to 4 passengers', one_way: 400, return_fare: 700 }
+  { id: 'cab', label: 'Cab', capacity: 'Up to 4 passengers', one_way: 400, return_fare: 700 }
 ];
 
 export const BUS_VEHICLES = [
-  { id: 'auto', label: 'Auto-rickshaw', capacity: 'Up to 3 passengers', one_way: 160, return_fare: null },
-  { id: 'cab',  label: 'Cab',           capacity: 'Up to 4 passengers', one_way: 300, return_fare: null }
+  { id: 'cab', label: 'Cab', capacity: 'Up to 4 passengers', one_way: 300, return_fare: null }
 ];
 
 export const SIGHTSEEING_VEHICLES = [
