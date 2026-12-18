@@ -209,54 +209,7 @@
       <h2>Temple Assistant</h2>
       <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
       <div id="agent-app"></div>
-      <div id="rl-timer" style="padding:6px 14px;font-size:12px;text-align:center;border-top:1px solid #c9b08a;background:#edf7ee;color:#2d6a2d;">&#x2705; Ready &#x2014; send your message</div>
     </section>
-
-<script>
-(function(){
-  var el = document.getElementById('rl-timer');
-  var tick_id = null;
-
-  function startCountdown() {
-    clearInterval(tick_id);
-    var s = 60;
-    function tick() {
-      if (s <= 0) {
-        clearInterval(tick_id);
-        el.style.background = '#edf7ee';
-        el.style.borderTopColor = '#7cb87c';
-        el.style.color = '#2d6a2d';
-        el.textContent = '✅ Ready — safe to send next message';
-        return;
-      }
-      el.style.background = s > 20 ? '#fdf6e8' : '#fff0ee';
-      el.style.borderTopColor = s > 20 ? '#c9b08a' : '#d07060';
-      el.style.color = s > 20 ? '#7a5500' : '#8b2500';
-      el.textContent = '⏱ Rate limit cooldown — wait ' + s + 's before next message';
-      s--;
-    }
-    tick();
-    tick_id = setInterval(tick, 1000);
-  }
-
-  var debounce = null;
-  function onMutation() {
-    var msgs = document.querySelectorAll('#ns-msgs .ns-msg');
-    if (!msgs.length) return;
-    var last = msgs[msgs.length - 1];
-    if (last.classList.contains('bot') || !last.classList.contains('human')) {
-      clearTimeout(debounce);
-      debounce = setTimeout(startCountdown, 1000);
-    }
-  }
-
-  // Wait for #agent-app to exist in DOM (it's already there), then observe
-  var app = document.getElementById('agent-app');
-  if (app) {
-    new MutationObserver(onMutation).observe(app, { subtree: true, childList: true });
-  }
-})();
-</script>
   </div>
 
 </div><!-- .page-wrap -->

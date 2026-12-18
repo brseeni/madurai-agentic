@@ -102,11 +102,10 @@
           </div>
         </div>
 
-        <!-- Meal plan -->
-        <details open style="margin-bottom:14px">
-          <summary style="cursor:pointer;font-size:.95rem;font-weight:bold;color:var(--primary);margin-bottom:8px">Meal Plan <span style="font-weight:normal;color:var(--mute);font-size:.85rem">(optional — all vegetarian)</span></summary>
-          <div id="meals-list"></div>
-        </details>
+        <!-- Meals info (ordered during stay, not at booking) -->
+        <div class="info-box" style="margin-bottom:14px">
+          <strong>Meals</strong> — South Indian breakfast ₹200 · Thali lunch ₹320 · South Indian dinner ₹200 (per person per day, all vegetarian). Ordered and paid during your stay.
+        </div>
 
         <!-- Add-ons -->
         <details style="margin-bottom:14px">
@@ -158,7 +157,7 @@
 </footer>
 
 <script type="module">
-import { ResidencyApp, ROOM_CATALOG, MEAL_CATALOG } from './js/residency.js';
+import { ResidencyApp, ROOM_CATALOG } from './js/residency.js';
 
 const $ = s => document.querySelector(s);
 
@@ -229,38 +228,6 @@ $('#book-room').addEventListener('change', () => {
   updateQuote();
 });
 
-// ── Meal plan rows ─────────────────────────────────────
-function renderMeals() {
-  const list = $('#meals-list');
-  list.innerHTML = '';
-  for (const meal of MEAL_CATALOG) {
-    const row = document.createElement('div');
-    row.className = 'meal-row';
-    row.innerHTML = `
-      <span class="meal-label">${meal.label}</span>
-      <span class="meal-price">₹${meal.price}/person/day</span>
-      <div class="meal-controls">
-        <input type="checkbox" id="meal-${meal.id}" data-meal="${meal.id}" aria-label="Include ${meal.label}">
-        <label for="meal-${meal.id}">Include</label>
-        <input type="number" id="meal-p-${meal.id}" min="1" max="10" value="2" style="width:56px;padding:4px 6px" aria-label="Persons for ${meal.label}">
-        <label>pax</label>
-      </div>
-    `;
-    list.append(row);
-    row.querySelector(`#meal-${meal.id}`).addEventListener('change', updateQuote);
-    row.querySelector(`#meal-p-${meal.id}`).addEventListener('input', updateQuote);
-  }
-}
-
-function getSelectedMeals() {
-  return MEAL_CATALOG
-    .filter(m => document.getElementById(`meal-${m.id}`)?.checked)
-    .map(m => ({
-      meal_id: m.id,
-      persons: parseInt(document.getElementById(`meal-p-${m.id}`)?.value) || 1
-    }));
-}
-
 $('#early-hours').addEventListener('input', updateQuote);
 $('#late-hours').addEventListener('input',  updateQuote);
 
@@ -280,7 +247,6 @@ function updateQuote() {
     checkin,
     checkout,
     guests,
-    meals_per_day:       getSelectedMeals(),
     early_checkin_hours: parseFloat($('#early-hours').value) || 0,
     late_checkout_hours: parseFloat($('#late-hours').value)  || 0
   });
@@ -309,7 +275,6 @@ $('#booking-form').addEventListener('submit', e => {
     guests:              parseInt($('#trip-guests').value) || 1,
     name,
     contact,
-    meals_per_day:       getSelectedMeals(),
     early_checkin_hours: parseFloat($('#early-hours').value) || 0,
     late_checkout_hours: parseFloat($('#late-hours').value)  || 0
   });
@@ -322,10 +287,6 @@ $('#booking-form').addEventListener('submit', e => {
   $('#book-room').value = '';
   $('#early-hours').value = 0;
   $('#late-hours').value  = 0;
-  MEAL_CATALOG.forEach(m => {
-    const cb = document.getElementById(`meal-${m.id}`);
-    if (cb) cb.checked = false;
-  });
   document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
   $('#quote-panel').style.display = 'none';
 });
@@ -490,7 +451,6 @@ dd{margin:0;font-size:.95rem}
 
 // ── Init ───────────────────────────────────────────────
 renderRooms();
-renderMeals();
 renderBookings();
 updateNightsDisplay();
 </script>

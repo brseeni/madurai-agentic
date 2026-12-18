@@ -39,7 +39,7 @@ export function registerActions(actions) {
 
   actions.register({
     name: 'quote_stay',
-    description: 'Quotes the total cost for a stay including room nights, optional meal plan, and early/late check-in-out add-ons. Use before booking to show the visitor a full breakdown.',
+    description: 'Quotes the total room cost for a stay including optional early/late check-in-out add-ons. Use before booking to show the visitor a full breakdown.',
     effect: 'read',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
@@ -50,19 +50,6 @@ export function registerActions(actions) {
         checkin:  { type: 'string', description: 'Check-in date YYYY-MM-DD.' },
         checkout: { type: 'string', description: 'Check-out date YYYY-MM-DD.' },
         guests:   { type: 'integer', minimum: 1 },
-        meals_per_day: {
-          type: 'array',
-          description: 'Meals to add per day (billed per person per day).',
-          items: {
-            type: 'object',
-            properties: {
-              meal_id: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] },
-              persons: { type: 'integer', minimum: 1 }
-            },
-            required: ['meal_id', 'persons'],
-            additionalProperties: false
-          }
-        },
         early_checkin_hours: { type: 'number', description: 'Hours before 11:00 am to arrive (0–1). Over 1 hour = full extra night charged.' },
         late_checkout_hours: { type: 'number', description: 'Hours after 10:00 am to leave (0–1). Over 1 hour = full extra night charged.' }
       },
@@ -74,7 +61,7 @@ export function registerActions(actions) {
 
   actions.register({
     name: 'book_room',
-    description: 'Books a room. room_id values: standard_suite (₹1,200/night, 1 king, max 2 guests), family_suite (₹2,400/night, 2 queens, max 4 guests), deluxe_suite (₹3,200/night, 1 king, gopuram view, max 2 guests). Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only.',
+    description: 'Books a room. room_id values: standard_suite (₹1,200/night, 1 king, max 2 guests), family_suite (₹2,400/night, 2 queens, max 4 guests), deluxe_suite (₹3,200/night, 1 king, gopuram view, max 2 guests). Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only. Meals are ordered during the stay, not at booking.',
     effect: 'read',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
@@ -87,18 +74,6 @@ export function registerActions(actions) {
         guests:   { type: 'integer', minimum: 1, maximum: 10 },
         name:     { type: 'string', description: 'Full name of lead guest.' },
         contact:  { type: 'string', description: 'Phone or email.' },
-        meals_per_day: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              meal_id: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] },
-              persons: { type: 'integer', minimum: 1 }
-            },
-            required: ['meal_id', 'persons'],
-            additionalProperties: false
-          }
-        },
         early_checkin_hours: { type: 'number', description: '0–1 hours before 11am. Over 1 = full extra night.' },
         late_checkout_hours: { type: 'number', description: '0–1 hours after 10am. Over 1 = full extra night.' }
       },

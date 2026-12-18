@@ -2,7 +2,7 @@ import { ResidencyApp, ROOM_CATALOG } from './js/residency.js';
 import { ChatFollow } from './chat-follow.js';
 
 export class AssistantMount {
-  static GREETING = 'I can search room availability, quote your total stay with meals and add-ons, book a room, or cancel an existing booking.';
+  static GREETING = 'I can search room availability, quote your total stay cost, book a room, or cancel an existing booking. Meals are ordered and paid during your stay.';
 
   static DIALOGS = {
     book_room: {
