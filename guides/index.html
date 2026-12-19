@@ -143,6 +143,9 @@ const $ = s => document.querySelector(s);
 const tomorrow = new Date();
 tomorrow.setDate(tomorrow.getDate() + 1);
 const ISO = d => d.toISOString().slice(0, 10);
+const today = new Date(); today.setHours(0,0,0,0);
+const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth() + 6);
+['#trip-date','#book-date'].forEach(id => { $(id).min = ISO(today); $(id).max = ISO(maxDate); });
 $('#trip-date').value  = ISO(tomorrow);
 $('#book-date').value  = ISO(tomorrow);
 

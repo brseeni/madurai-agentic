@@ -314,6 +314,10 @@ let selectedSlot = null;
 let selectedType = 'free';
 const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
 const ISO = d => d.toISOString().slice(0, 10);
+const today = new Date(); today.setHours(0,0,0,0);
+const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth() + 6);
+$('#trip-date').min = ISO(today);
+$('#trip-date').max = ISO(maxDate);
 $('#trip-date').value = ISO(tomorrow);
 
 // ── Slot cards ─────────────────────────────────────────

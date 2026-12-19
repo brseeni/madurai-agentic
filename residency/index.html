@@ -173,6 +173,9 @@ tomorrow.setDate(tomorrow.getDate() + 1);
 const dayAfter  = new Date(tomorrow);
 dayAfter.setDate(dayAfter.getDate() + 1);
 const ISO = d => d.toISOString().slice(0, 10);
+const today = new Date(); today.setHours(0,0,0,0);
+const maxDate = new Date(today); maxDate.setMonth(maxDate.getMonth() + 6);
+['#trip-checkin','#trip-checkout'].forEach(id => { $(id).min = ISO(today); $(id).max = ISO(maxDate); });
 $('#trip-checkin').value  = ISO(tomorrow);
 $('#trip-checkout').value = ISO(dayAfter);
 
