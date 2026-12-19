@@ -107,7 +107,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outl
 /* Sticky card: grid with 3 rows so #agent-app sits in an explicit 1fr track.
    height:100% on the runtime's .ns-app resolves against a grid track (explicit),
    whereas a flex-computed height (from flex:1) is not treated as explicit by browsers. */
-.assistant-card { position: sticky; top: 16px; display: grid; grid-template-rows: auto auto 1fr auto; height: calc(100vh - 32px); max-height: calc(100vh - 32px); overflow: hidden; }
+.assistant-card { position: sticky; top: 16px; display: grid; grid-template-rows: auto auto auto auto 1fr; height: calc(100vh - 32px); max-height: calc(100vh - 32px); overflow: hidden; }
 #agent-app { min-height: 0; overflow: hidden; }
 
 /* Suppress the runtime's right agents rail so the chat takes full width */

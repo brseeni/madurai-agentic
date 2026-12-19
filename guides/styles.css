@@ -101,7 +101,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--gold); outl
 
 /* ── Assistant section ── */
 #assistant-status { font-size: .85rem; color: var(--mute); margin-bottom: 10px; min-height: 1.2em; }
-.assistant-card { position: sticky; top: 16px; display: grid; grid-template-rows: auto auto 1fr; height: calc(100vh - 32px); max-height: calc(100vh - 32px); overflow: hidden; }
+.assistant-card { position: sticky; top: 16px; display: grid; grid-template-rows: auto auto auto auto 1fr; height: calc(100vh - 32px); max-height: calc(100vh - 32px); overflow: hidden; }
 #agent-app { min-height: 0; overflow: hidden; }
 #agent-app .ns-agents { display: none !important; }
 #agent-app .ns-split  { display: none !important; }
