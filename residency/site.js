@@ -5,10 +5,10 @@ export class AssistantMount {
   static GREETING = 'I can search room availability, quote your total stay cost, book a room, or cancel an existing booking. Meals are ordered and paid during your stay.';
 
   static DIALOGS = {
-    book_room: {
-      title: 'Book this room?',
-      sentence: 'We will reserve a room as shown below. This is a demo — nothing is charged or reserved for real.',
-      confirm: 'Book room',
+    book_rooms_order_direct: {
+      title: 'Book these rooms?',
+      sentence: 'We will reserve the rooms shown below. This is a demo — nothing is charged or reserved for real.',
+      confirm: 'Book rooms',
       decline: "Don't book"
     },
     cancel_booking: {
@@ -108,16 +108,17 @@ export class AssistantMount {
   }
 
   static reviewDetails(action, args) {
-    if (action === 'book_room') {
-      const room = ROOM_CATALOG.find(r => r.id === args.room_id);
+    if (action === 'book_rooms_order_direct') {
       const n = Math.round((new Date(args.checkout) - new Date(args.checkin)) / (1000*60*60*24));
+      const roomSummary = (args.rooms || []).map(r => {
+        const room = ROOM_CATALOG.find(x => x.id === r.room_id);
+        return `${room?.label || r.room_id} (${r.guests} guest${r.guests > 1 ? 's' : ''})`;
+      }).join(', ');
       return {
-        'Room':      room?.label || args.room_id,
-        'Beds':      room?.beds || '',
+        'Rooms':     roomSummary,
         'Check-in':  args.checkin + ' (11:00 am)',
         'Check-out': args.checkout + ' (10:00 am)',
         'Nights':    String(n),
-        'Guests':    String(args.guests),
         'Name':      args.name
       };
     }
@@ -126,10 +127,9 @@ export class AssistantMount {
       if (!r.ok) return { refusal: r.reason };
       return {
         'Reference': r.booking.reference,
-        'Room':      r.booking.room,
+        'Rooms':     r.booking.rooms,
         'Check-in':  r.booking.checkin,
         'Check-out': r.booking.checkout,
-        'Guests':    String(r.booking.guests),
         'Total':     r.booking.total,
         'Name':      r.booking.name
       };

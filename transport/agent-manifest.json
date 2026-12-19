@@ -68,7 +68,8 @@
     "agentTools": [
       "get_transport_state",
       "quote_transfer",
-      "book_transfer",
+      "book_transfers_order",
+      "book_transfers_order_direct",
       "cancel_transfer"
     ]
   }

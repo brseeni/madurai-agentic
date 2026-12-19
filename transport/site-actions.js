@@ -35,39 +35,52 @@ export function registerActions(actions) {
     execute(args) { return TransportApp.page.quoteTransfer(args); }
   });
 
+  const BOOK_TRANSFERS_SCHEMA = {
+    type: 'object',
+    properties: {
+      transfers: {
+        type: 'array',
+        minItems: 1,
+        items: {
+          type: 'object',
+          properties: {
+            transfer_type: { type: 'string', enum: ['airport', 'railway', 'bus', 'sightseeing'] },
+            passengers:    { type: 'integer', minimum: 1, description: 'Number of passengers for this leg.' },
+            trip_type:     { type: 'string', description: 'one_way (single trip), return (round trip same day), half_day (4-hr sightseeing), full_day (8-hr sightseeing).' },
+            date:          { type: 'string', description: 'Date YYYY-MM-DD.' },
+            time:          { type: 'string', description: 'Pickup time, e.g. "15:00".' },
+            pickup_point:  { type: 'string', description: 'Pickup location.' }
+          },
+          required: ['transfer_type', 'passengers', 'trip_type', 'date'],
+          additionalProperties: false
+        },
+        description: 'List of transfer legs. Each leg with its own date, time, pickup point.'
+      },
+      name:    { type: 'string', description: 'Full name of lead passenger.' },
+      contact: { type: 'string', description: 'Phone or email.' }
+    },
+    required: ['transfers', 'name'],
+    additionalProperties: false
+  };
+  const BOOK_TRANSFERS_DESC = 'Books one or more transfers as a single order returning one SMT- reference. Vehicle is selected automatically from group size. For railway/bus: cab (4 pax, ₹400/₹700 or ₹300). For airport: hatchback (1–3, ₹800/₹1,400), sedan (4, ₹1,000/₹1,800), suv (5–6, ₹1,400/₹2,400). Groups larger than vehicle capacity get multiple vehicles automatically.';
+
   actions.register({
     name: 'book_transfers_order',
-    description: 'Books one or more transfers as a single order returning one SMT- reference. Vehicle is selected automatically from group size. For railway/bus: cab (4 pax, ₹400/₹700 or ₹300). For airport: hatchback (1–3, ₹800/₹1,400), sedan (4, ₹1,000/₹1,800), suv (5–6, ₹1,400/₹2,400). Groups larger than vehicle capacity get multiple vehicles automatically.',
-    effect: 'write',
+    description: BOOK_TRANSFERS_DESC,
+    effect: 'read',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
-    inputSchema: {
-      type: 'object',
-      properties: {
-        transfers: {
-          type: 'array',
-          minItems: 1,
-          items: {
-            type: 'object',
-            properties: {
-              transfer_type: { type: 'string', enum: ['airport', 'railway', 'bus', 'sightseeing'] },
-              passengers:    { type: 'integer', minimum: 1, description: 'Number of passengers for this leg.' },
-              trip_type:     { type: 'string', description: 'one_way (single trip), return (round trip same day), half_day (4-hr sightseeing), full_day (8-hr sightseeing).' },
-              date:          { type: 'string', description: 'Date YYYY-MM-DD.' },
-              time:          { type: 'string', description: 'Pickup time, e.g. "15:00".' },
-              pickup_point:  { type: 'string', description: 'Pickup location.' }
-            },
-            required: ['transfer_type', 'passengers', 'trip_type', 'date'],
-            additionalProperties: false
-          },
-          description: 'List of transfer legs. Each leg with its own date, time, pickup point.'
-        },
-        name:    { type: 'string', description: 'Full name of lead passenger.' },
-        contact: { type: 'string', description: 'Phone or email.' }
-      },
-      required: ['transfers', 'name'],
-      additionalProperties: false
-    },
+    inputSchema: BOOK_TRANSFERS_SCHEMA,
+    execute(args) { return TransportApp.page.bookTransfersOrder({ ...args, contact: args.contact || '+91-452-4222200' }); }
+  });
+
+  actions.register({
+    name: 'book_transfers_order_direct',
+    description: BOOK_TRANSFERS_DESC,
+    effect: 'write',
+    availability: 'local-only',
+    callerOrigins: ['https://brseeni.github.io'],
+    inputSchema: BOOK_TRANSFERS_SCHEMA,
     execute(args) { return TransportApp.page.bookTransfersOrder({ ...args, contact: args.contact || '+91-452-4222200' }); }
   });
 
@@ -75,7 +88,7 @@ export function registerActions(actions) {
     name: 'cancel_transfer',
     description: 'Cancels a transfer booking by reference number and name.',
     effect: 'irreversible',
-    availability: 'top-level',
+    availability: 'local-only',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',

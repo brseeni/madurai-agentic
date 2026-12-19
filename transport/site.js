@@ -5,7 +5,7 @@ export class AssistantMount {
   static GREETING = 'I can quote fares for airport, railway station or bus stand transfers and local sightseeing, then book or cancel a transfer for you.';
 
   static DIALOGS = {
-    book_transfer: {
+    book_transfers_order_direct: {
       title: 'Book this transfer?',
       sentence: 'We will reserve a vehicle as shown below. This is a demo — nothing is charged or reserved for real.',
       confirm: 'Book transfer',
@@ -108,24 +108,13 @@ export class AssistantMount {
   }
 
   static reviewDetails(action, args) {
-    if (action === 'book_transfer') {
-      const isSight = args.transfer_type === 'sightseeing';
-      const list = isSight ? SIGHTSEEING_VEHICLES
-        : { airport: AIRPORT_VEHICLES, railway: RAILWAY_VEHICLES, bus: BUS_VEHICLES }[args.transfer_type];
-      const v = list?.find(v => v.id === args.vehicle_id);
-      let priceStr = '';
-      if (v) {
-        if (isSight) priceStr = `₹${args.trip_type === 'full_day' ? v.full_day : v.half_day}`;
-        else priceStr = `₹${args.trip_type === 'return' ? v.return_fare : v.one_way}`;
-      }
+    if (action === 'book_transfers_order_direct') {
+      const summary = (args.transfers || []).map(t => {
+        const typeLabel = TRANSFER_TYPES[t.transfer_type]?.label || t.transfer_type;
+        return `${typeLabel} · ${t.trip_type} · ${t.date}${t.time ? ' at ' + t.time : ''}${t.pickup_point ? ' from ' + t.pickup_point : ''}`;
+      }).join('\n');
       return {
-        'Transfer':  TRANSFER_TYPES[args.transfer_type]?.label || args.transfer_type,
-        'Vehicle':   v?.label || args.vehicle_id,
-        'Trip type': args.trip_type,
-        'Date':      args.date,
-        'Time':      args.time || '—',
-        'Pickup':    args.pickup_point || '—',
-        'Fare':      priceStr,
+        'Transfers': summary || '—',
         'Name':      args.name
       };
     }
@@ -134,11 +123,8 @@ export class AssistantMount {
       if (!r.ok) return { refusal: r.reason };
       return {
         'Reference': r.booking.reference,
-        'Transfer':  r.booking.transfer,
-        'Vehicle':   r.booking.vehicle,
-        'Date':      r.booking.date,
-        'Time':      r.booking.time || '—',
-        'Fare':      r.booking.price,
+        'Transfers': r.booking.transfers,
+        'Total':     r.booking.total,
         'Name':      r.booking.name
       };
     }

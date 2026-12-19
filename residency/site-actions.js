@@ -59,37 +59,50 @@ export function registerActions(actions) {
     execute(args) { return ResidencyApp.page.quoteStay(args); }
   });
 
+  const BOOK_ROOMS_SCHEMA = {
+    type: 'object',
+    properties: {
+      rooms: {
+        type: 'array',
+        minItems: 1,
+        items: {
+          type: 'object',
+          properties: {
+            room_id: { type: 'string', enum: ['standard_suite', 'family_suite', 'deluxe_suite'] },
+            guests:  { type: 'integer', minimum: 1, maximum: 10 }
+          },
+          required: ['room_id', 'guests'],
+          additionalProperties: false
+        },
+        description: 'List of rooms to book. For 10 guests needing family suites (max 4 each), pass 3 family_suite entries.'
+      },
+      checkin:  { type: 'string', description: 'Check-in date YYYY-MM-DD.' },
+      checkout: { type: 'string', description: 'Check-out date YYYY-MM-DD.' },
+      name:     { type: 'string', description: 'Full name of lead guest.' },
+      contact:  { type: 'string', description: 'Phone or email.' }
+    },
+    required: ['rooms', 'checkin', 'checkout', 'name'],
+    additionalProperties: false
+  };
+  const BOOK_ROOMS_DESC = 'Books one or more rooms as a single order returning one SMR- reference. room_id values: standard_suite (₹1,200/night, max 2 guests), family_suite (₹2,400/night, max 4 guests), deluxe_suite (₹3,200/night, gopuram view, max 2 guests). All rooms share the same check-in/check-out. Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only.';
+
   actions.register({
     name: 'book_rooms_order',
-    description: 'Books one or more rooms as a single order returning one SMR- reference. room_id values: standard_suite (₹1,200/night, max 2 guests), family_suite (₹2,400/night, max 4 guests), deluxe_suite (₹3,200/night, gopuram view, max 2 guests). All rooms share the same check-in/check-out. Check-in 11:00 am · Check-out 10:00 am · 5-min walk from east gopuram · Vegetarian meals only.',
-    effect: 'write',
+    description: BOOK_ROOMS_DESC,
+    effect: 'read',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
-    inputSchema: {
-      type: 'object',
-      properties: {
-        rooms: {
-          type: 'array',
-          minItems: 1,
-          items: {
-            type: 'object',
-            properties: {
-              room_id: { type: 'string', enum: ['standard_suite', 'family_suite', 'deluxe_suite'] },
-              guests:  { type: 'integer', minimum: 1, maximum: 10 }
-            },
-            required: ['room_id', 'guests'],
-            additionalProperties: false
-          },
-          description: 'List of rooms to book. For 10 guests needing family suites (max 4 each), pass 3 family_suite entries.'
-        },
-        checkin:  { type: 'string', description: 'Check-in date YYYY-MM-DD.' },
-        checkout: { type: 'string', description: 'Check-out date YYYY-MM-DD.' },
-        name:     { type: 'string', description: 'Full name of lead guest.' },
-        contact:  { type: 'string', description: 'Phone or email.' }
-      },
-      required: ['rooms', 'checkin', 'checkout', 'name'],
-      additionalProperties: false
-    },
+    inputSchema: BOOK_ROOMS_SCHEMA,
+    execute(args) { return ResidencyApp.page.bookRoomsOrder({ ...args, contact: args.contact || '+91-452-4221100' }); }
+  });
+
+  actions.register({
+    name: 'book_rooms_order_direct',
+    description: BOOK_ROOMS_DESC,
+    effect: 'write',
+    availability: 'local-only',
+    callerOrigins: ['https://brseeni.github.io'],
+    inputSchema: BOOK_ROOMS_SCHEMA,
     execute(args) { return ResidencyApp.page.bookRoomsOrder({ ...args, contact: args.contact || '+91-452-4221100' }); }
   });
 
@@ -97,7 +110,7 @@ export function registerActions(actions) {
     name: 'cancel_booking',
     description: 'Cancels a room booking by reference and name.',
     effect: 'irreversible',
-    availability: 'top-level',
+    availability: 'local-only',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',

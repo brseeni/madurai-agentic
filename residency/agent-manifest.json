@@ -69,7 +69,8 @@
       "get_residency_state",
       "search_rooms",
       "quote_stay",
-      "book_room",
+      "book_rooms_order",
+      "book_rooms_order_direct",
       "cancel_booking"
     ]
   }
