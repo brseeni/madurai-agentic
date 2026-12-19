@@ -2,7 +2,7 @@ import { TempleApp } from './js/temple.js';
 import { ChatFollow }  from './chat-follow.js';
 
 export class AssistantMount {
-  static GREETING = 'I can check darshan slot availability, book or cancel darshan, Abhishekam Darshan, archana and Homam, add offerings and prasadam to your order, and connect you to guides, accommodation and transport.';
+  static GREETING = 'I can book darshan, Abhishekam, archana and Homam — and also arrange your full pilgrimage: heritage guide tours, accommodation at Sri Meenakshi Residency, and airport or railway transport through our partner network. What would you like to do?';
 
   static DIALOGS = {
     book_darshan: {
