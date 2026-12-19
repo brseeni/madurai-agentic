@@ -135,3 +135,9 @@ dialog.assistant-review .assistant-decline { margin-left: 10px; }
 /* ── Footer ── */
 footer { background: var(--primary); color: rgba(255,255,255,.8); text-align: center; padding: 14px; font-size: .85rem; margin-top: 20px; }
 footer a { color: #f5e6b2; }
+
+/* ── Sample query chips ── */
+.query-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.chip { font: inherit; font-size: .8rem; cursor: pointer; padding: 4px 12px; border: 1px solid var(--gold); background: var(--acc2); color: var(--mute); border-radius: 20px; white-space: nowrap; }
+.chip:hover { background: var(--gold-lt); color: var(--ink); border-color: var(--primary); }
+.chip:active { opacity: .75; }

@@ -34,6 +34,22 @@
   </div>
 </div>
 
+<!-- Partner services strip -->
+<div class="partners-strip">
+  <div class="partners-inner">
+    <span class="partners-label">Pilgrimage partners</span>
+    <a href="../guides/" class="partner-link" target="_blank" rel="noopener">
+      🧭 <strong>Heritage Guides</strong><span class="partner-desc"> — expert temple &amp; city tours</span>
+    </a>
+    <a href="../residency/" class="partner-link" target="_blank" rel="noopener">
+      🏨 <strong>Meenakshi Residency</strong><span class="partner-desc"> — heritage stay near the temple</span>
+    </a>
+    <a href="../transport/" class="partner-link" target="_blank" rel="noopener">
+      🚗 <strong>Meenakshi Transport</strong><span class="partner-desc"> — airport &amp; railway transfers</span>
+    </a>
+  </div>
+</div>
+
 <div class="page-wrap">
 
   <!-- ══ Left column: Temple content ══ -->
@@ -202,6 +218,11 @@
     <section class="card assistant-card" aria-label="Temple assistant">
       <h2>Temple Assistant</h2>
       <p style="font-size:.82rem;color:var(--mute);margin:0 0 6px">Book darshan, pujas &amp; offerings — or plan your whole pilgrimage: guides, stay and transport.</p>
+      <div class="query-chips" id="query-chips">
+        <button class="chip" data-query="What darshan slots are available tomorrow?">Darshan slots</button>
+        <button class="chip" data-query="Book VIP darshan Slot 2 for 2 people, add an archana">Book darshan + archana</button>
+        <button class="chip" data-query="Plan my full trip: I arrive by flight on January 10th at 4pm, want VIP darshan and a heritage walk on January 11th, and need a room for 2 nights. My name is Rajan Kumar.">Plan full trip</button>
+      </div>
       <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
       <div id="agent-app"></div>
     </section>
@@ -733,6 +754,17 @@ tr:last-child td{border-bottom:none}
 </body></html>`);
   w.document.close();
 };
+
+// ── Query chip handler ─────────────────────────────────
+document.getElementById('query-chips')?.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const input = document.querySelector('#ns-input');
+  if (!input) return;
+  input.value = chip.dataset.query;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+});
 
 // ── Init ───────────────────────────────────────────────
 renderOfferingsOrder();

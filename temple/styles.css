@@ -158,3 +158,18 @@ dialog.assistant-review .assistant-decline { margin-left: 10px; }
 /* ── Footer ── */
 footer { background: var(--primary); color: rgba(255,255,255,.8); text-align: center; padding: 14px; font-size: .85rem; margin-top: 20px; }
 footer a { color: #f5e6b2; }
+
+/* ── Partner strip ── */
+.partners-strip { background: var(--ink); padding: 10px 24px; }
+.partners-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+.partners-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--gold); opacity: .8; white-space: nowrap; flex-shrink: 0; }
+.partner-link { font-size: .85rem; color: var(--gold-lt); text-decoration: none; padding: 3px 10px; border-radius: 14px; border: 1px solid rgba(200,150,12,.3); white-space: nowrap; }
+.partner-link:hover { background: rgba(200,150,12,.12); border-color: var(--gold); color: #fff; }
+.partner-link .partner-desc { font-size: .78rem; opacity: .7; }
+@media (max-width: 600px) { .partner-link .partner-desc { display: none; } }
+
+/* ── Sample query chips ── */
+.query-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.chip { font: inherit; font-size: .8rem; cursor: pointer; padding: 4px 12px; border: 1px solid var(--gold); background: var(--acc2); color: var(--mute); border-radius: 20px; white-space: nowrap; }
+.chip:hover { background: var(--gold-lt); color: var(--ink); border-color: var(--primary); }
+.chip:active { opacity: .75; }

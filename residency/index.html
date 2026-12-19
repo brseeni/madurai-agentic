@@ -144,6 +144,12 @@
   <div>
     <section class="card assistant-card" aria-label="Residency assistant">
       <h2>Residency Assistant</h2>
+      <p style="font-size:.82rem;color:var(--mute);margin:0 0 6px">Search room availability, get a price quote, book or cancel a stay — 5 minutes from the east gopuram.</p>
+      <div class="query-chips" id="query-chips">
+        <button class="chip" data-query="What rooms are available from January 10th to 12th for 2 guests?">Check availability</button>
+        <button class="chip" data-query="Book the Deluxe Suite from January 10th to 12th for 2 guests. Name: Rajan Kumar.">Book Deluxe Suite</button>
+        <button class="chip" data-query="What is the check-in time and what meals are available?">Policies &amp; meals</button>
+      </div>
       <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
       <div id="agent-app"></div>
     </section>
@@ -446,6 +452,17 @@ dd{margin:0;font-size:.95rem}
 </body></html>`);
   w.document.close();
 }
+
+// ── Query chip handler ─────────────────────────────────
+document.getElementById('query-chips')?.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const input = document.querySelector('#ns-input');
+  if (!input) return;
+  input.value = chip.dataset.query;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+});
 
 // ── Init ───────────────────────────────────────────────
 renderRooms();

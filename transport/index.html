@@ -137,6 +137,12 @@
   <div>
     <section class="card assistant-card" aria-label="Transport assistant">
       <h2>Transport Assistant</h2>
+      <p style="font-size:.82rem;color:var(--mute);margin:0 0 6px">Ask about fares, book an airport or railway transfer, arrange local sightseeing, or cancel a booking.</p>
+      <div class="query-chips" id="query-chips">
+        <button class="chip" data-query="What vehicles are available for an airport transfer and what are the fares?">Airport fares</button>
+        <button class="chip" data-query="Book a sedan from Madurai Airport on January 10th at 4pm for 3 passengers. Name: Rajan Kumar.">Book airport pickup</button>
+        <button class="chip" data-query="Book a full-day sightseeing SUV for January 11th for 4 people. Name: Rajan Kumar.">Book sightseeing</button>
+      </div>
       <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
       <div id="agent-app"></div>
     </section>
@@ -469,6 +475,17 @@ dd{margin:0;font-size:.95rem}
 </body></html>`);
   w.document.close();
 }
+
+// ── Query chip handler ─────────────────────────────────
+document.getElementById('query-chips')?.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const input = document.querySelector('#ns-input');
+  if (!input) return;
+  input.value = chip.dataset.query;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+});
 
 // ── Init ───────────────────────────────────────────────
 syncVehicleOptions('airport');

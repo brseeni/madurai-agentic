@@ -116,6 +116,12 @@
   <div>
     <section class="card assistant-card" aria-label="Heritage guide assistant">
       <h2>Tour Guide Assistant</h2>
+      <p style="font-size:.82rem;color:var(--mute);margin:0 0 6px">Ask me about tours, check availability for your date, or book a guided tour — temple, old city, photography &amp; more.</p>
+      <div class="query-chips" id="query-chips">
+        <button class="chip" data-query="What guided tours do you offer?">What tours are available?</button>
+        <button class="chip" data-query="Check guide availability for January 10th for 2 people">Check availability</button>
+        <button class="chip" data-query="Book the Old Madurai Heritage Walk for 2 people on January 11th. My name is Rajan Kumar.">Book heritage walk</button>
+      </div>
       <p id="assistant-status" style="font-size:.85rem;color:var(--mute);margin:0 0 10px"></p>
       <div id="agent-app"></div>
     </section>
@@ -377,6 +383,17 @@ dd{margin:0;font-size:.95rem}
 </body></html>`);
   w.document.close();
 }
+
+// ── Query chip handler ─────────────────────────────────
+document.getElementById('query-chips')?.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const input = document.querySelector('#ns-input');
+  if (!input) return;
+  input.value = chip.dataset.query;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+});
 
 // ── Init ───────────────────────────────────────────────
 renderPackages();
