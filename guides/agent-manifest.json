@@ -69,6 +69,7 @@
       "get_tours_state",
       "check_guide_availability",
       "book_tour",
+      "book_tour_direct",
       "cancel_tour"
     ]
   }

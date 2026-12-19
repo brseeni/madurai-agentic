@@ -5,7 +5,7 @@ export class AssistantMount {
   static GREETING = 'I can list our guided tours, check availability for your date and group size, book or cancel a tour, and answer questions about what each tour includes.';
 
   static DIALOGS = {
-    book_tour: {
+    book_tour_direct: {
       title: 'Book this guided tour?',
       sentence: 'We will reserve a guided tour as shown below. This is a demo — nothing is charged or reserved for real.',
       confirm: 'Book tour',
@@ -108,7 +108,7 @@ export class AssistantMount {
   }
 
   static reviewDetails(action, args) {
-    if (action === 'book_tour') {
+    if (action === 'book_tour_direct') {
       const pkg    = TOUR_PACKAGES.find(p => p.id === args.package_id);
       const isGrp  = args.group_size >= 3;
       const ppp    = isGrp ? pkg?.price_group : pkg?.price_individual;

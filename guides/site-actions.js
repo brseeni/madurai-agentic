@@ -40,28 +40,41 @@ export function registerActions(actions) {
     }
   });
 
+  const BOOK_TOUR_SCHEMA = {
+    type: 'object',
+    properties: {
+      package_id: {
+        type: 'string',
+        enum: ['inner_sanctum', 'heritage_walk', 'full_day', 'sunrise_alagar', 'photography_tour'],
+        description: 'Tour package ID.'
+      },
+      date:       { type: 'string', description: 'Tour date YYYY-MM-DD.' },
+      group_size: { type: 'integer', minimum: 1, maximum: 10, description: 'Total number of people (1–10).' },
+      name:       { type: 'string', description: 'Full name of the lead booking person.' },
+      contact:    { type: 'string', description: 'Phone number or email.' }
+    },
+    required: ['package_id', 'date', 'group_size', 'name'],
+    additionalProperties: false
+  };
+  const BOOK_TOUR_DESC = 'Books a guided tour. Fixed daily start times — inner_sanctum: 2:00 pm (2 hrs); heritage_walk: 4:00 pm (3 hrs, auto included); full_day: 8:00 am (7 hrs, taxi + lunch); sunrise_alagar: 6:00 am (8 hrs, Slot 1 darshan required); photography_tour: 4:00 pm (4 hrs, walking). Pricing: 1–2 people = individual flat rate; 3–10 people = group rate per person.';
+
   actions.register({
     name: 'book_tour',
-    description: 'Books a guided tour. Fixed daily start times — inner_sanctum: 2:00 pm (2 hrs); heritage_walk: 4:00 pm (3 hrs, auto included); full_day: 8:00 am (7 hrs, taxi + lunch); sunrise_alagar: 6:00 am (8 hrs, Slot 1 darshan required); photography_tour: 4:00 pm (4 hrs, walking). Pricing: 1–2 people = individual flat rate; 3–10 people = group rate per person.',
+    description: BOOK_TOUR_DESC,
     effect: 'read',
     availability: 'bridge',
     callerOrigins: ['https://brseeni.github.io'],
-    inputSchema: {
-      type: 'object',
-      properties: {
-        package_id: {
-          type: 'string',
-          enum: ['inner_sanctum', 'heritage_walk', 'full_day', 'sunrise_alagar', 'photography_tour'],
-          description: 'Tour package ID.'
-        },
-        date:       { type: 'string', description: 'Tour date YYYY-MM-DD.' },
-        group_size: { type: 'integer', minimum: 1, maximum: 10, description: 'Total number of people (1–10).' },
-        name:       { type: 'string', description: 'Full name of the lead booking person.' },
-        contact:    { type: 'string', description: 'Phone number or email.' }
-      },
-      required: ['package_id', 'date', 'group_size', 'name'],
-      additionalProperties: false
-    },
+    inputSchema: BOOK_TOUR_SCHEMA,
+    execute(args) { return GuidesApp.page.bookTour({ ...args, contact: args.contact || '+91-452-4223300' }); }
+  });
+
+  actions.register({
+    name: 'book_tour_direct',
+    description: BOOK_TOUR_DESC,
+    effect: 'write',
+    availability: 'local-only',
+    callerOrigins: ['https://brseeni.github.io'],
+    inputSchema: BOOK_TOUR_SCHEMA,
     execute(args) { return GuidesApp.page.bookTour({ ...args, contact: args.contact || '+91-452-4223300' }); }
   });
 
@@ -69,7 +82,7 @@ export function registerActions(actions) {
     name: 'cancel_tour',
     description: 'Cancels an active tour booking by reference number and name.',
     effect: 'irreversible',
-    availability: 'top-level',
+    availability: 'local-only',
     callerOrigins: ['https://brseeni.github.io'],
     inputSchema: {
       type: 'object',
