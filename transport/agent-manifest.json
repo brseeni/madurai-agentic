@@ -70,7 +70,8 @@
       "quote_transfer",
       "book_transfers_order",
       "book_transfers_order_direct",
-      "cancel_transfer"
+      "cancel_transfer",
+      "cancel_transfer_remote"
     ]
   }
 }

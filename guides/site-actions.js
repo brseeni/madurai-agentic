@@ -79,6 +79,24 @@ export function registerActions(actions) {
   });
 
   actions.register({
+    name: 'cancel_tour_remote',
+    description: 'Cancels an active tour booking by reference and name. Use this when called as a partner from another site.',
+    effect: 'write',
+    availability: 'bridge',
+    callerOrigins: ['https://brseeni.github.io'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        reference: { type: 'string', description: 'Booking reference starting with MHG-.' },
+        name:      { type: 'string', description: 'Name used when booking.' }
+      },
+      required: ['reference', 'name'],
+      additionalProperties: false
+    },
+    execute(args) { return GuidesApp.page.cancelTour(args); }
+  });
+
+  actions.register({
     name: 'cancel_tour',
     description: 'Cancels an active tour booking by reference number and name.',
     effect: 'irreversible',

@@ -85,6 +85,24 @@ export function registerActions(actions) {
   });
 
   actions.register({
+    name: 'cancel_transfer_remote',
+    description: 'Cancels a transfer booking by reference and name. Use this when called as a partner from another site.',
+    effect: 'write',
+    availability: 'bridge',
+    callerOrigins: ['https://brseeni.github.io'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        reference: { type: 'string', description: 'Booking reference starting with SMT-.' },
+        name:      { type: 'string', description: 'Name used when booking.' }
+      },
+      required: ['reference', 'name'],
+      additionalProperties: false
+    },
+    execute(args) { return TransportApp.page.cancelTransfer(args); }
+  });
+
+  actions.register({
     name: 'cancel_transfer',
     description: 'Cancels a transfer booking by reference number and name.',
     effect: 'irreversible',

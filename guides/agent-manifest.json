@@ -70,7 +70,8 @@
       "check_guide_availability",
       "book_tour",
       "book_tour_direct",
-      "cancel_tour"
+      "cancel_tour",
+      "cancel_tour_remote"
     ]
   }
 }
