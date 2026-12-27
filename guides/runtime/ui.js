@@ -658,9 +658,19 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     setTurnInputState(true);
     try {
       let result = null;
+      let streamBuffer = "";
       for await (const event of stream) {
         if (event.visibility !== "developer" && event.type !== "agent.output.delta") turnStatusController.handle(event);
         if (event.type === "turn.completed") result = event.result;
+        if (event.type === "agent.output.delta" && event.visibility === "user") {
+          streamBuffer += event.delta;
+          const streamVisible = visibleText(streamBuffer);
+          if (streamVisible) {
+            if (!currentBot) { turnStatusController.finalAnswerStarted(); currentBot = addBubble(msgs, "bot", ""); }
+            renderMarkdown(currentBot, streamVisible);
+            requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+          }
+        }
       }
       if (!result) throw new Error("The agent turn ended without a result.");
       turnStatusController.finalAnswerStarted();
