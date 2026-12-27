@@ -25,6 +25,6 @@ export class EnterKey {
   static sendsMessage(event) {
     // Safari can report the Enter that confirms the characters with isComposing false.
     // Its keyCode is still 229.
-    return event.key === "Enter" && !event.isComposing && event.keyCode !== EnterKey.IME_KEY_CODE;
+    return event.key === "Enter" && !event.isComposing && event.keyCode !== EnterKey.IME_KEY_CODE && !event.shiftKey;
   }
 }

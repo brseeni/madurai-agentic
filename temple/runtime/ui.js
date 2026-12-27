@@ -240,7 +240,7 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-turn-status-spinner{width:12px;height:12px;flex:0 0 12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite}
 .ns-turn-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .ns-inputbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--ns-border,#e2e2e2)}
-.ns-inputbar input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--ns-border,#ccc);border-radius:8px;font-size:14px}
+.ns-inputbar input,.ns-inputbar textarea{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--ns-border,#ccc);border-radius:8px;font-size:14px;resize:none;line-height:1.4;font-family:inherit;overflow-y:auto;max-height:120px}
 .ns-inputbar button{padding:8px 16px;background:var(--ns-primary,#2563eb);color:#fff;border:0;border-radius:8px;cursor:pointer;font-weight:600}
 .ns-inputbar button:disabled{opacity:.5;cursor:default}
 .ns-inputbar[data-turn-active="true"]{border-top-color:color-mix(in srgb,var(--ns-primary,#2563eb) 45%,var(--ns-border,#e2e2e2))}
@@ -436,7 +436,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       </div>
       ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
-        <input id="ns-input" class="ns-input" placeholder="Type a request…" />
+        <textarea id="ns-input" class="ns-input" placeholder="Type a request…" rows="1"></textarea>
         <button id="ns-send" class="ns-send">Send</button>
         <button id="ns-newchat" title="Clear conversation history" style="background:transparent;color:var(--ns-muted,#888);border:1px solid var(--ns-border,#ccc)">New chat</button>
       </div>
@@ -650,7 +650,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     text = (text || "").trim();
     if (!text || activeTurnStream) return false;
     if (!await validateConfiguredModel()) return false;
-    input.value = "";
+    input.value = ""; input.style.height = "auto";
     addBubble(msgs, "user", text);
     currentBot = null;
     const stream = engine.streamTurn(text, { interaction, slyData: { backend_token: "demo-customer-token-123" } });
@@ -688,7 +688,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (!text) return false;
     if (activeTurnStream) {
       if (!activeTurnStream.steer?.(text)) return false;
-      input.value = "";
+      input.value = ""; input.style.height = "auto";
       const bubble = addBubble(msgs, "user", text);
       bubble.classList.add("ns-steering-message");
       bubble.dataset.inputKind = "steering";
@@ -701,7 +701,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   sendBtn.addEventListener("click", send);
   input.addEventListener("keydown", (e) => {
     // Not the Enter that confirms Japanese, Chinese or Korean input (enter-key.js).
-    if (EnterKey.sendsMessage(e)) send();
+    if (EnterKey.sendsMessage(e)) { e.preventDefault(); send(); }
+  });
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = input.scrollHeight + "px";
   });
   newChatBtn.addEventListener("click", () => {
     engine.resetHistory();
