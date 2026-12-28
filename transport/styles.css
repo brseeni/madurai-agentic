@@ -132,3 +132,6 @@ footer a { color: #f5e6b2; }
 .chip { font: inherit; font-size: .8rem; cursor: pointer; padding: 4px 12px; border: 1px solid var(--gold); background: var(--acc2); color: var(--mute); border-radius: 20px; white-space: nowrap; }
 .chip:hover { background: var(--gold-lt); color: var(--ink); border-color: var(--primary); }
 .chip:active { opacity: .75; }
+
+/* Hide developer toggle button — not needed for visitors */
+.ns-devtoggle { display: none !important; }

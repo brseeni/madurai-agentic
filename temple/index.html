@@ -23,13 +23,9 @@
     src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Madurai_Meenakshi_Amman_Temple.jpg/1200px-Madurai_Meenakshi_Amman_Temple.jpg"
     alt="Sri Meenakshi Amman Temple, Madurai"
     class="hero-img"
-    onerror="this.style.display='none'; document.getElementById('hero-fallback').style.display='flex'">
+    onerror="this.closest('.temple-hero').style.display='none'">
   <div id="hero-fallback" class="hero-css-fallback" style="display:none">
     <div class="om-large">ॐ</div>
-    <div class="hero-text">
-      <h2>Sri Meenakshi Amman Temple</h2>
-      <p>Madurai, Tamil Nadu &mdash; Where the goddess resides</p>
-    </div>
   </div>
   <div class="hero-caption">
     <span class="hero-om">ॐ</span>
@@ -426,8 +422,8 @@ function renderOfferingsOrder() {
     const row = document.createElement('div');
     row.className = 'catalog-row';
     row.innerHTML = `<span>${item.label}</span>
-      <span class="price">${item.price>0?'₹'+item.price:'Free'}</span>
       <div style="display:flex;align-items:center;gap:6px">
+        <span class="price">${item.price>0?'₹'+item.price:'Free'}</span>
         <button class="btn ghost small" data-id="${item.id}" data-delta="-1" aria-label="Remove one">−</button>
         <span style="min-width:20px;text-align:center">${qty}</span>
         <button class="btn ghost small" data-id="${item.id}" data-delta="1" aria-label="Add one">+</button>
@@ -456,8 +452,8 @@ function renderPrasadamOrder() {
     const row = document.createElement('div');
     row.className = 'catalog-row';
     row.innerHTML = `<span>${item.label}</span>
-      <span class="price">${item.price>0?'₹'+item.price:'Free'}</span>
       <div style="display:flex;align-items:center;gap:6px">
+        <span class="price">${item.price>0?'₹'+item.price:'Free'}</span>
         <button class="btn ghost small" data-id="${item.id}" data-delta="-1" aria-label="Remove one">−</button>
         <span style="min-width:20px;text-align:center">${qty}</span>
         <button class="btn ghost small" data-id="${item.id}" data-delta="1" aria-label="Add one">+</button>
